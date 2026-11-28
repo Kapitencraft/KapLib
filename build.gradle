@@ -437,10 +437,10 @@ tasks.named('processResources', ProcessResources) {
                 bundles.stream().map {
                     String name = it.name.substring(7)
                     return """
-[
+{
     "artifactPath": "bundle/${name}/build/libs",
     "artifactName": "kap_lib-bundle-${name}-${version}"
-]
+}
 """}.collect(Collectors.joining(', ', '[', ']'))
 
         expand(

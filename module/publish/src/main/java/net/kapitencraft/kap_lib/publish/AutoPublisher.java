@@ -2,6 +2,7 @@ package net.kapitencraft.kap_lib.publish;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.logging.LogUtils;
 import net.kapitencraft.kap_lib.publish.changelog.Changelog;
 import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
