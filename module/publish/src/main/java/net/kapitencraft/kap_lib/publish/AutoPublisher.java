@@ -1,6 +1,7 @@
 package net.kapitencraft.kap_lib.publish;
 
-import com.google.gson.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
 import net.kapitencraft.kap_lib.publish.changelog.Changelog;
 import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
@@ -9,9 +10,13 @@ import net.kapitencraft.kap_lib.publish.info.*;
 import org.slf4j.Logger;
 
 import java.io.*;
+import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AutoPublisher {
     static final Gson GSON = new GsonBuilder()
@@ -23,6 +28,7 @@ public class AutoPublisher {
             .registerTypeAdapter(DependencyType.class, new DependencyType.Deserializer())
             .registerTypeAdapter(AssetsInfo.class, new AssetsInfo.Deserializer())
             .registerTypeAdapter(ArtifactInfo.class, new ArtifactInfo.Deserializer())
+            .registerTypeAdapter(DCWebhookInfo.class, new DCWebhookInfo.Deserializer())
             .create();
     static final Logger LOGGER = LogUtils.getLogger();
 
@@ -76,9 +82,14 @@ public class AutoPublisher {
             try (HttpClient client = HttpClient.newBuilder()
                     .followRedirects(HttpClient.Redirect.ALWAYS)
                     .build()) {
-                if (
-                    //  (config.curseforgeId == null || CurseforgePublish.publish(config, client, source)) &&
-                        (config.modrinthId() == null || ModrinthPublish.publish(config, client, source))) {
+                ResultInfo info = new ResultInfo();
+                if (config.modrinthId() != null)
+                    ModrinthPublish.publish(config, client, source, info);
+                if (config.curseforgeId() != null) {
+                    //CurseforgePublish.publish(config, client, source, info);
+                }
+                if ((config.modrinthId() == null || info.modrinthVersionId != null) && (config.curseforgeId() == null || info.curseforgeVersionId != null)) {
+                    sendMessageToWebhook(client, info, config);
                     clearChangelog(config.assetsInfo().changelogPath());
                     saveDataCache(modVersion);
                 }
@@ -87,6 +98,74 @@ public class AutoPublisher {
             LOGGER.error("Error accessing API:");
             e.printStackTrace(System.err);
         }
+    }
+
+    @SuppressWarnings("RedundantEscapeInRegexReplacement")
+    private static void sendMessageToWebhook(HttpClient client, ResultInfo info, Config config) {
+        String dcWebhook = System.getProperty("dcWebhook");
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(URI.create(dcWebhook));
+        builder.header("Content-Type", "application/json;");
+
+        DCWebhookInfo webhookInfo = config.webhookInfo();
+
+        StringBuilder contentBuilder = new StringBuilder();
+        contentBuilder.append("""
+                {
+                    "embeds": [
+                        {
+                            "title": "%s version %s released!",
+                            "description": "**Changelog**\\n %s",
+                            "color": %s,
+                            "fields": [
+                """.formatted(
+                config.modInfo().name(), config.modInfo().version(),
+                AutoPublisher.getChangelog().replaceAll("\n", "\\n"), //necessary to escape line feed to ensure the json parser doesn't have a mental breakdown
+                webhookInfo.color()
+        ));
+
+        if (info.modrinthVersionId != null) {
+            contentBuilder.append("""
+                                    {
+                                        "name": "%s Modrinth",
+                                        "value": "https://www.modrinth.com/mod/%s/version/%s",
+                                        "inline": true
+                                    }
+                    """.formatted(
+                    webhookInfo.modrinthEmoji(),
+                    config.modrinthId(),
+                    config.modInfo().artifactVersion()
+            ));
+        }
+        if (info.curseforgeVersionId != null) {
+            contentBuilder.append("""
+                    ,{
+                                        "name": "%s Curseforge",
+                                        "value": "https://www.curseforge.com/minecraft/mc_mods/%s/download/%s",
+                                        "inline": true
+                                    }""".formatted(
+                    webhookInfo.curseforgeEmoji(),
+                    config.curseforgeId(), info.curseforgeVersionId
+            ));
+        }
+
+        contentBuilder.append("]}]}");
+
+        try {
+            HttpResponse<String> response = client.send(builder.POST(HttpRequest.BodyPublishers.ofString(contentBuilder.toString())).build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200)
+                System.out.printf("got response code %s: %s", response.statusCode(), response.body());
+            else
+                System.out.println("successfully send webhook info.");
+        } catch (IOException e) {
+            System.out.println("unable to send webhook due to IO error: " + e.getMessage());
+        } catch (InterruptedException e) {
+            System.out.println("unable to send webhook due to interruption: " + e.getMessage());
+        }
+    }
+
+    static class ResultInfo {
+        String modrinthVersionId, curseforgeVersionId;
     }
 
     //region file verify

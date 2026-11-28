@@ -18,7 +18,9 @@ public record Config(AuthorInfo authorInfo,
                      DependencyInfo[] dependencies,
                      ChangelogInfo changelogInfo,
                      AssetsInfo assetsInfo,
-                     Environment environment) {
+                     Environment environment,
+                     DCWebhookInfo webhookInfo
+) {
 
     public static class Deserializer implements JsonDeserializer<Config> {
 
@@ -38,7 +40,8 @@ public record Config(AuthorInfo authorInfo,
             ChangelogInfo changelogInfo = object.has("changelog") ? jsonDeserializationContext.deserialize(object.get("changelog"), ChangelogInfo.class) : ChangelogInfo.DEFAULT;
             AssetsInfo assetsInfo = object.has("assets") ? jsonDeserializationContext.deserialize(object.get("assets"), AssetsInfo.class) : AssetsInfo.DEFAULT;
             Environment environment = object.has("environment") ? jsonDeserializationContext.deserialize(object.get("environment"), Environment.class) : Environment.CLIENT_AND_SERVER;
-            return new Config(authorInfo, modInfo, mcVersion, loaderVersion, modrinthId, curseforgeId, artifacts, withSources, infos, changelogInfo, assetsInfo, environment);
+            DCWebhookInfo info = object.has("dcWebhook") ? jsonDeserializationContext.deserialize(object.get("dcWebhook"), DCWebhookInfo.class) : null;
+            return new Config(authorInfo, modInfo, mcVersion, loaderVersion, modrinthId, curseforgeId, artifacts, withSources, infos, changelogInfo, assetsInfo, environment, info);
         }
     }
 }

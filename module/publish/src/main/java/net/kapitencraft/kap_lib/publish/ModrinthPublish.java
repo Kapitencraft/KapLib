@@ -23,7 +23,7 @@ public class ModrinthPublish {
     private static final String API_URL = "https://api.modrinth.com/v2/version";
 
     @SuppressWarnings("unchecked")
-    static boolean publish(Config config, HttpClient client, List<AutoPublisher.Source> sources) {
+    static void publish(Config config, HttpClient client, List<AutoPublisher.Source> sources, AutoPublisher.ResultInfo info) {
         String modName = config.modInfo().name();
         String modVersion = config.modInfo().version();
         String mcVersion = config.mcVersion();
@@ -58,15 +58,16 @@ public class ModrinthPublish {
 
                 if (responseCode > 500) {
                     System.err.println("server side error. try again later!");
-                    return false;
+                    return;
                 }
             }
 
             if (responseCode == HttpsURLConnection.HTTP_OK) {
                 Map<String, Object> data = AutoPublisher.GSON.fromJson(response.body(), Map.class);
 
-                System.out.println("successfully created new version with id '" + data.get("id") + "'");
-                return true;
+                String id = data.get("id").toString();
+                System.out.printf("successfully created new version with id '%s'\n", id);
+                info.modrinthVersionId = id;
             } else {
                 System.err.println("error raw: " + response.body());
 
@@ -78,7 +79,6 @@ public class ModrinthPublish {
             System.err.println("Error accessing API:");
             e.printStackTrace(System.err);
         }
-        return false;
     }
 
     private static String[] fillModules(ArtifactInfo[] modules, boolean withSources) {
