@@ -49,6 +49,10 @@ public class AutoPublisher {
             LOGGER.error("Config not found.");
             return;
         }
+        if (config.modrinthId() == null && config.curseforgeId() == null) {
+            LOGGER.error("no publishing target set.");
+            return;
+        }
         String modVersion = config.modInfo().version();
         if (DATA_CACHE.exists()) {
             try {
@@ -69,6 +73,7 @@ public class AutoPublisher {
         LOGGER.debug("Compiling Changelog...");
         try {
             createChangelog(config.changelogInfo() == null ? ChangelogInfo.DEFAULT : config.changelogInfo(), config.assetsInfo().changelogPath(), config.assetsInfo().categoriesPath());
+            LOGGER.debug("successfully compiled changelog");
         } catch (FileNotFoundException e) {
             LOGGER.error("changelog not found: {}", e.getMessage());
             return;
@@ -171,7 +176,7 @@ public class AutoPublisher {
         } catch (IOException e) {
             LOGGER.error("unable to send webhook due to IO error: {}", e.getMessage());
         } catch (InterruptedException e) {
-            LOGGER.error("unable to send webhook due to interruption: " + e.getMessage());
+            LOGGER.error("unable to send webhook due to interruption: {}", e.getMessage());
         }
     }
 
