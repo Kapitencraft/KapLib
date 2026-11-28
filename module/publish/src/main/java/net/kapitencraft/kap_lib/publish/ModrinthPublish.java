@@ -54,10 +54,10 @@ public class ModrinthPublish {
 
             int responseCode = response.statusCode();
             if (responseCode != HttpsURLConnection.HTTP_OK) {
-                System.err.println("failed: " + responseCode);
+                AutoPublisher.LOGGER.error("failed: " + responseCode);
 
                 if (responseCode > 500) {
-                    System.err.println("server side error. try again later!");
+                    AutoPublisher.LOGGER.error("server side error. try again later!");
                     return;
                 }
             }
@@ -66,17 +66,17 @@ public class ModrinthPublish {
                 Map<String, Object> data = AutoPublisher.GSON.fromJson(response.body(), Map.class);
 
                 String id = data.get("id").toString();
-                System.out.printf("successfully created new version with id '%s'\n", id);
+                AutoPublisher.LOGGER.info("successfully created new version with id '{}'", id);
                 info.modrinthVersionId = id;
             } else {
-                System.err.println("error raw: " + response.body());
+                AutoPublisher.LOGGER.error("error raw: {}", response.body());
 
                 Map<String, Object> data = AutoPublisher.GSON.fromJson(response.body(), Map.class);
-                System.err.println("error: " + data.get("error"));
-                System.err.println("description: " + data.get("description"));
+                AutoPublisher.LOGGER.error("error: {}", data.get("error"));
+                AutoPublisher.LOGGER.error("description: {}", data.get("description"));
             }
         } catch (Exception e) {
-            System.err.println("Error accessing API:");
+            AutoPublisher.LOGGER.error("Error accessing API:");
             e.printStackTrace(System.err);
         }
     }

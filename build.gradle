@@ -81,7 +81,6 @@ subprojects { Project proj ->
             for (final def m in moduleData) {
                 jarJar(api(rootProject.project(":${m}")))
             }
-
         }
 
         jar {

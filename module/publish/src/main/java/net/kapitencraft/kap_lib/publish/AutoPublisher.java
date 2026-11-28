@@ -90,6 +90,7 @@ public class AutoPublisher {
                     //CurseforgePublish.publish(config, client, source, info);
                 }
                 if ((config.modrinthId() == null || info.modrinthVersionId != null) && (config.curseforgeId() == null || info.curseforgeVersionId != null)) {
+                    LOGGER.info("successfully published version.");
                     sendMessageToWebhook(client, info, config);
                     clearChangelog(config.assetsInfo().changelogPath());
                     saveDataCache(modVersion);
@@ -164,13 +165,13 @@ public class AutoPublisher {
         try {
             HttpResponse<String> response = client.send(builder.POST(HttpRequest.BodyPublishers.ofString(contentBuilder.toString())).build(), HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200 && response.statusCode() != 204)
-                System.out.printf("got response code %s: %s", response.statusCode(), response.body());
+                LOGGER.warn("got response code {}: {}", response.statusCode(), response.body());
             else
-                System.out.println("successfully send webhook info.");
+                LOGGER.info("successfully send webhook info.");
         } catch (IOException e) {
-            System.out.println("unable to send webhook due to IO error: " + e.getMessage());
+            LOGGER.error("unable to send webhook due to IO error: {}", e.getMessage());
         } catch (InterruptedException e) {
-            System.out.println("unable to send webhook due to interruption: " + e.getMessage());
+            LOGGER.error("unable to send webhook due to interruption: " + e.getMessage());
         }
     }
 
