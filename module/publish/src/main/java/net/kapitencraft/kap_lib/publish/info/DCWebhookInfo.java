@@ -5,8 +5,7 @@ import net.kapitencraft.kap_lib.publish.GsonHelper;
 
 import java.lang.reflect.Type;
 
-public record DCWebhookInfo(String modrinthEmoji, String curseforgeEmoji, int color) {
-
+public record DCWebhookInfo(String modrinthEmoji, String curseforgeEmoji, int color, String pingRoleId) {
 
     public static class Deserializer implements JsonDeserializer<DCWebhookInfo> {
 
@@ -17,7 +16,8 @@ public record DCWebhookInfo(String modrinthEmoji, String curseforgeEmoji, int co
             String modrinthEmoji = GsonHelper.getAsString(object, "modrinthEmoji");
             String curseforgeEmoji = GsonHelper.getAsString(object, "curseforgeEmoji");
             int color = GsonHelper.getAsInt(object, "color");
-            return new DCWebhookInfo(modrinthEmoji, curseforgeEmoji, color);
+            String pingRole = GsonHelper.getAsString(object, "pingRoleId");
+            return new DCWebhookInfo(modrinthEmoji, curseforgeEmoji, color, pingRole);
         }
     }
 }

@@ -103,6 +103,8 @@ public class AutoPublisher {
     @SuppressWarnings("RedundantEscapeInRegexReplacement")
     private static void sendMessageToWebhook(HttpClient client, ResultInfo info, Config config) {
         String dcWebhook = System.getProperty("dcWebhook");
+        if (dcWebhook == null)
+            return; //only send webhook when it is configured
         HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create(dcWebhook));
         builder.header("Content-Type", "application/json;");
@@ -112,6 +114,7 @@ public class AutoPublisher {
         StringBuilder contentBuilder = new StringBuilder();
         contentBuilder.append("""
                 {
+                    "content": "<@&%s> a new version got published!",
                     "embeds": [
                         {
                             "title": "%s version %s released!",
@@ -119,6 +122,7 @@ public class AutoPublisher {
                             "color": %s,
                             "fields": [
                 """.formatted(
+                webhookInfo.pingRoleId(),
                 config.modInfo().name(), config.modInfo().version(),
                 AutoPublisher.getChangelog().replaceAll("\n", "\\n"), //necessary to escape line feed to ensure the json parser doesn't have a mental breakdown
                 webhookInfo.color()
@@ -149,11 +153,16 @@ public class AutoPublisher {
             ));
         }
 
-        contentBuilder.append("]}]}");
+        contentBuilder.append("""
+                ]}],
+                "allowed_mentions": {
+                    "roles": ["%s"]
+                }}
+                """.formatted(webhookInfo.pingRoleId()));
 
         try {
             HttpResponse<String> response = client.send(builder.POST(HttpRequest.BodyPublishers.ofString(contentBuilder.toString())).build(), HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200)
+            if (response.statusCode() != 200 && response.statusCode() != 204)
                 System.out.printf("got response code %s: %s", response.statusCode(), response.body());
             else
                 System.out.println("successfully send webhook info.");
