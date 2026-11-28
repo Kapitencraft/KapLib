@@ -92,10 +92,6 @@ subprojects { Project proj ->
             }
         }
 
-        tasks.named("jar", Jar) {
-            it.destinationDirectory = rootProject.tasks.getByName('jar').destinationDirectory
-        }
-
         return
     }
 
