@@ -54,7 +54,7 @@ public class ModrinthPublish {
 
             int responseCode = response.statusCode();
             if (responseCode != HttpsURLConnection.HTTP_OK) {
-                AutoPublisher.LOGGER.error("failed: " + responseCode);
+                AutoPublisher.LOGGER.error("failed: {}", responseCode);
 
                 if (responseCode > 500) {
                     AutoPublisher.LOGGER.error("server side error. try again later!");
