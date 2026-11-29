@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.core.helpers.IOHelper;
+import net.kapitencraft.kap_lib.multiblock.network.C2S.UpdateQuantifiersPacket;
 import net.kapitencraft.kap_lib.multiblock.registry.MBBlockEntityTypes;
 import net.kapitencraft.kap_lib.multiblock.registry.MBBlocks;
 import net.kapitencraft.kap_lib.multiblock.structure.config.MultiblockStructureConfiguration;
@@ -35,9 +36,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -54,6 +56,10 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
             Codec.STRING.xmap(Long::valueOf, String::valueOf).xmap(BlockPos::of, BlockPos::asLong),
             MultiblockStructureConfiguration.BlockInstance.CODEC
     );
+    private static final Codec<Map<Direction.Axis, List<SectionQuantifier>>> QUANTIFIERS_CODEC = Codec.unboundedMap(
+            Direction.Axis.CODEC,
+            SectionQuantifier.CODEC.listOf()
+    );
 
     @Nullable
     private ResourceLocation structureName;
@@ -64,6 +70,11 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
     private final Map<BlockPos, MultiblockStructureConfiguration.BlockInstance> instances = new HashMap<>();
     private final Map<String, MultiblockStructureConfiguration.BlockGroup> groups = new HashMap<>();
     private final Map<Direction.Axis, List<SectionQuantifier>> sectionQuantifiers = new EnumMap<>(Direction.Axis.class);
+
+    //region client data
+    public @Nullable Direction.Axis selectedQuantifierAxis = null;
+    int selectedQuantifierIdx = -1;
+    //endregion
 
     public MultiblockStructureConfigurationBlockEntity(BlockPos pos, BlockState blockState) {
         super(MBBlockEntityTypes.MULTIBLOCK_STRUCTURE_CONFIG.get(), pos, blockState);
@@ -169,6 +180,7 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
                 .map(BlockEntity::getBlockPos);
     }
 
+    //region data
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
@@ -190,6 +202,8 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
         tag.putInt("posZ", this.structurePos.getZ());
         tag.putString("mode", this.mode.toString());
         tag.putBoolean("ignoreEntities", this.ignoreEntities);
+        DataResult<Tag> quantifiersResult = QUANTIFIERS_CODEC.encodeStart(NbtOps.INSTANCE, this.sectionQuantifiers);
+        quantifiersResult.result().ifPresent(t -> tag.put("quantifiers", t));
         DataResult<Tag> groupsResult = GROUPS_CODEC.encodeStart(NbtOps.INSTANCE, this.groups);
         groupsResult.result().ifPresent(t -> tag.put("groups", t));
         DataResult<Tag> instancesResult = INSTANCES_CODEC.encodeStart(NbtOps.INSTANCE, this.instances);
@@ -216,11 +230,20 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
 
         this.ignoreEntities = tag.getBoolean("ignoreEntities");
 
-        DataResult<Pair<Map<String, MultiblockStructureConfiguration.BlockGroup>, Tag>> groupsResult = GROUPS_CODEC.decode(NbtOps.INSTANCE, tag.get("groups"));
-        groupsResult.result().map(Pair::getFirst).ifPresent(this.groups::putAll);
-        DataResult<Pair<Map<BlockPos, MultiblockStructureConfiguration.BlockInstance>, Tag>> instancesResult = INSTANCES_CODEC.decode(NbtOps.INSTANCE, tag.get("instances"));
-        instancesResult.result().map(Pair::getFirst).ifPresent(this.instances::putAll);
+        DataResult<Map<Direction.Axis, List<SectionQuantifier>>> quantifiersResult = QUANTIFIERS_CODEC.parse(NbtOps.INSTANCE, tag.get("quantifiers"));
+        quantifiersResult.result().ifPresent(this::handleLoadQuantifiers);
+        DataResult<Map<String, MultiblockStructureConfiguration.BlockGroup>> groupsResult = GROUPS_CODEC.parse(NbtOps.INSTANCE, tag.get("groups"));
+        groupsResult.result().ifPresent(this.groups::putAll);
+        DataResult<Map<BlockPos, MultiblockStructureConfiguration.BlockInstance>> instancesResult = INSTANCES_CODEC.parse(NbtOps.INSTANCE, tag.get("instances"));
+        instancesResult.result().ifPresent(this.instances::putAll);
     }
+
+    private void handleLoadQuantifiers(Map<Direction.Axis, List<SectionQuantifier>> axisListMap) {
+        axisListMap.forEach((axis, quantifiers) -> {
+            this.sectionQuantifiers.computeIfAbsent(axis, k -> new ArrayList<>()).addAll(quantifiers);
+        });
+    }
+    //endregion
 
     public boolean usedBy(Player player) {
         if (!player.canUseGameMasterBlocks()) {
@@ -335,12 +358,55 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
         this.setChanged();
     }
 
-    public @NotNull BlockPos getStructureOrigin() {
+    public BlockPos getStructureOrigin() {
         return this.getBlockPos().offset(this.structurePos);
     }
 
     public Map<String, MultiblockStructureConfiguration.BlockGroup> getGroups() {
         return this.groups;
+    }
+
+    public void selectOrCreateQuantifier(BlockPos clickedPos, Direction.Axis axis) {
+        Vec3i relative = clickedPos.subtract(this.getStructureOrigin());
+        this.selectedQuantifierAxis = axis;
+        int offset = relative.get(axis);
+        List<SectionQuantifier> quantifiers = this.getQuantifiers(axis);
+        this.selectedQuantifierIdx = SectionQuantifier.findQuantifierIndex(offset, quantifiers);
+        if (selectedQuantifierIdx == -1) { //no quantifier found
+            selectedQuantifierIdx = quantifiers.size();
+            quantifiers.add(new SectionQuantifier(1, -1, offset, offset, "Quantifier" + offset));
+            PacketDistributor.sendToServer(new UpdateQuantifiersPacket(axis, quantifiers));
+        }
+    }
+
+    public void unselectQuantifier() {
+        this.selectedQuantifierAxis = null;
+        this.selectedQuantifierIdx = -1;
+    }
+
+    public void updateQuantifier(int scrollDelta, int direction) {
+        List<SectionQuantifier> quantifiers = this.getQuantifiers(this.selectedQuantifierAxis);
+
+        SectionQuantifier quantifier = quantifiers.get(selectedQuantifierIdx);
+
+        int fromIdx = quantifier.fromPosition();
+        int toIdx = quantifier.toPosition();
+        if (direction == -1) {
+            fromIdx -= scrollDelta;
+            fromIdx = Mth.clamp(fromIdx, 0, toIdx);
+        } else {
+            toIdx += scrollDelta;
+            toIdx = Mth.clamp(toIdx, fromIdx, this.structureSize.get(selectedQuantifierAxis) - 1);
+        }
+        quantifiers.remove(selectedQuantifierIdx); //remove current quantifier
+        for (int i = fromIdx; i <= toIdx; i++) {
+            int quantifierIndex = SectionQuantifier.findQuantifierIndex(i, quantifiers);
+            if (quantifierIndex != -1)
+                quantifiers.remove(quantifierIndex);
+        }
+        selectedQuantifierIdx = quantifiers.size();
+        quantifiers.add(new SectionQuantifier(1, -1, fromIdx, toIdx, "Quantifier" + fromIdx));
+        PacketDistributor.sendToServer(new UpdateQuantifiersPacket(selectedQuantifierAxis, quantifiers));
     }
 
     public enum Mode implements StringRepresentable {

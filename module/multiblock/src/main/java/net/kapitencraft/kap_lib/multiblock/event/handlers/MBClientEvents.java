@@ -31,7 +31,8 @@ public class MBClientEvents {
         if (Minecraft.getInstance().screen != null)
             return;
 
-        ConfiguratorItemHandler.onMouseScroll(event.getScrollDeltaY());
+        if (ConfiguratorItemHandler.onMouseScroll(event.getScrollDeltaY()))
+            event.setCanceled(true);
     }
 
 

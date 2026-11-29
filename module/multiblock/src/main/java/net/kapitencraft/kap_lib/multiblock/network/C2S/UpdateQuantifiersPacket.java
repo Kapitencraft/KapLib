@@ -20,13 +20,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public record PlayerChangeQuantifierPacket(Direction.Axis axis, int fromIdx, int toIdx) implements CustomPacketPayload {
-    public static final Type<PlayerChangeQuantifierPacket> TYPE = new Type<>(LibConstants.res("player_change_quantifier"));
-    public static final StreamCodec<? super RegistryFriendlyByteBuf, PlayerChangeQuantifierPacket> CODEC = StreamCodec.composite(
-            ExtraStreamCodecs.enumCodec(Direction.Axis.values()), PlayerChangeQuantifierPacket::axis,
-            ByteBufCodecs.VAR_INT, PlayerChangeQuantifierPacket::fromIdx,
-            ByteBufCodecs.VAR_INT, PlayerChangeQuantifierPacket::toIdx,
-            PlayerChangeQuantifierPacket::new
+public record UpdateQuantifiersPacket(Direction.Axis axis, List<SectionQuantifier> quantifiers) implements CustomPacketPayload {
+    public static final Type<UpdateQuantifiersPacket> TYPE = new Type<>(LibConstants.res("player_change_quantifier"));
+    public static final StreamCodec<? super RegistryFriendlyByteBuf, UpdateQuantifiersPacket> CODEC = StreamCodec.composite(
+            ExtraStreamCodecs.enumCodec(Direction.Axis.values()), UpdateQuantifiersPacket::axis,
+            SectionQuantifier.STREAM_CODEC.apply(ByteBufCodecs.list()), UpdateQuantifiersPacket::quantifiers,
+            UpdateQuantifiersPacket::new
     );
 
     @Override
@@ -49,12 +48,8 @@ public record PlayerChangeQuantifierPacket(Direction.Axis axis, int fromIdx, int
             return;
         }
         List<SectionQuantifier> quantifiers = mscB.getQuantifiers(this.axis);
-
-        for (int i = fromIdx; i <= toIdx; i++) {
-            int quantifierIndex = SectionQuantifier.findQuantifierIndex(i, quantifiers);
-            if (quantifierIndex != -1)
-                quantifiers.remove(quantifierIndex);
-        }
-        quantifiers.add(new SectionQuantifier(1, -1, fromIdx, toIdx, "Quantifier" + fromIdx));
+        quantifiers.clear();
+        quantifiers.addAll(this.quantifiers);
+        entity.setChanged();
     }
 }

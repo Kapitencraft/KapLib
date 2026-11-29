@@ -92,16 +92,23 @@ public class MultiblockStructureConfigurationBlockEntityRenderer implements Bloc
         VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.lines());
         Vec3i size = blockEntity.getStructureSize().offset(blockEntity.getRelativeStructurePos());
         Vec3i pos = blockEntity.getRelativeStructurePos();
+        Direction.Axis selectedAxis = blockEntity.selectedQuantifierAxis;
+        int selectedIdx = blockEntity.selectedQuantifierIdx;
         for (Direction.Axis value : Direction.Axis.values()) {
             List<SectionQuantifier> quantifiers = blockEntity.getQuantifiers(value);
-            for (SectionQuantifier quantifier : quantifiers) {
-                Vec3i min = pos.with(value, quantifier.fromPosition());
-                Vec3i max = size.with(value, quantifier.toPosition());
+            for (int i = 0; i < quantifiers.size(); i++) {
+                SectionQuantifier quantifier = quantifiers.get(i);
+                Vec3i min = pos.relative(value, quantifier.fromPosition());
+                Vec3i max = size.with(value, pos.get(value) + quantifier.toPosition() + 1);
+                boolean selected = selectedAxis == value && selectedIdx == i;
+                float r = selected ? 0 : 1;
+                float g = 0.408f;
+                float b = selected ? 1 : 0;
                 LevelRenderer.renderLineBox(
                         poseStack, vertexconsumer,
                         min.getX(), min.getY(), min.getZ(),
                         max.getX(), max.getY(), max.getZ(),
-                        1, 0.408f, 0, 1
+                        r, g, b, 1
                 );
             }
         }
