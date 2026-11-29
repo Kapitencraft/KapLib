@@ -27,6 +27,15 @@ public class MBClientEvents {
     }
 
     @SubscribeEvent
+    public static void onInputMouseScrolling(InputEvent.MouseScrollingEvent event) {
+        if (Minecraft.getInstance().screen != null)
+            return;
+
+        ConfiguratorItemHandler.onMouseScroll(event.getScrollDeltaY());
+    }
+
+
+    @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         ConfiguratorItemHandler.tick();
     }

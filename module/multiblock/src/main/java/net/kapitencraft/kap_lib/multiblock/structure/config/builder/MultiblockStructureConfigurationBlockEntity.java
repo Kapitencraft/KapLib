@@ -105,8 +105,8 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
         this.structureName = structureName;
     }
 
-    public @Nullable List<SectionQuantifier> getQuantifiers(Direction.Axis axis) {
-        return this.sectionQuantifiers.get(axis);
+    public List<SectionQuantifier> getQuantifiers(Direction.Axis axis) {
+        return this.sectionQuantifiers.computeIfAbsent(axis, v -> new ArrayList<>());
     }
 
     public boolean detectSize() {

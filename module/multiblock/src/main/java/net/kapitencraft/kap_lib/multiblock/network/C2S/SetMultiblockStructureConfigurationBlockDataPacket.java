@@ -1,4 +1,4 @@
-package net.kapitencraft.kap_lib.multiblock.structure.network.C2S;
+package net.kapitencraft.kap_lib.multiblock.network.C2S;
 
 import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.core.helpers.ExtraStreamCodecs;

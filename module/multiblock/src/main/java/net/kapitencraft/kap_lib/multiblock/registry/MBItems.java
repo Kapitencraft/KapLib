@@ -1,7 +1,7 @@
 package net.kapitencraft.kap_lib.multiblock.registry;
 
 import net.kapitencraft.kap_lib.core.LibConstants;
-import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfiguratorItem;
+import net.kapitencraft.kap_lib.multiblock.structure.config.builder.item.MultiblockStructureConfiguratorItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 

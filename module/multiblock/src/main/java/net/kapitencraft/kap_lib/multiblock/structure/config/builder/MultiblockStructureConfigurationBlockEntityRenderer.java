@@ -94,8 +94,6 @@ public class MultiblockStructureConfigurationBlockEntityRenderer implements Bloc
         Vec3i pos = blockEntity.getRelativeStructurePos();
         for (Direction.Axis value : Direction.Axis.values()) {
             List<SectionQuantifier> quantifiers = blockEntity.getQuantifiers(value);
-            if (quantifiers == null)
-                continue;
             for (SectionQuantifier quantifier : quantifiers) {
                 Vec3i min = pos.with(value, quantifier.fromPosition());
                 Vec3i max = size.with(value, quantifier.toPosition());

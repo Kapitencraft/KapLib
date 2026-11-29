@@ -1,6 +1,8 @@
-package net.kapitencraft.kap_lib.multiblock.structure.config.builder;
+package net.kapitencraft.kap_lib.multiblock.structure.config.builder.item;
 
 import net.kapitencraft.kap_lib.multiblock.registry.MBItemComponentTypes;
+import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfigurationBlockEntity;
+import net.kapitencraft.kap_lib.multiblock.structure.config.builder.client.ConfiguratorItemHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -39,7 +41,9 @@ public class MultiblockStructureConfiguratorItem extends Item {
             } else {
                 if (structureConfigurationLocation != null && level.getBlockEntity(structureConfigurationLocation) instanceof MultiblockStructureConfigurationBlockEntity configurationBlockEntity) {
                     if (configurationBlockEntity.withinBounds(pos)) {
-                        configurationBlockEntity.cycleState(pos, player);
+                        if (player.level().isClientSide())
+                            ConfiguratorItemHandler.onClickWithConfigurator(context);
+                        //configurationBlockEntity.cycleState(pos, player);
                     } else {
                         player.displayClientMessage(Component.translatable("mb.structure.configurator.out_of_bounds"), true);
                     }

@@ -3,7 +3,7 @@ package net.kapitencraft.kap_lib.multiblock.structure.config.builder.client;
 import com.google.common.collect.ImmutableList;
 import net.kapitencraft.kap_lib.multiblock.registry.MBBlocks;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfigurationBlockEntity;
-import net.kapitencraft.kap_lib.multiblock.structure.network.C2S.SetMultiblockStructureConfigurationBlockDataPacket;
+import net.kapitencraft.kap_lib.multiblock.network.C2S.SetMultiblockStructureConfigurationBlockDataPacket;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
