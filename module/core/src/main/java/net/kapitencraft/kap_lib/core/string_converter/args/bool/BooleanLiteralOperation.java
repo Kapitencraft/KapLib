@@ -5,7 +5,7 @@ import net.kapitencraft.kap_lib.core.string_converter.param_storage.ParamStorage
 
 public record BooleanLiteralOperation(boolean value) implements Operation<Boolean> {
     @Override
-    public Boolean value(ParamStorage<Boolean> params) {
+    public Boolean value(ParamStorage params) {
         return value;
     }
 

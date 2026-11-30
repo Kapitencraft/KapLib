@@ -5,7 +5,7 @@ import net.kapitencraft.kap_lib.core.string_converter.param_storage.ParamStorage
 
 public record BooleanAndOperation(Operation<Boolean> left, Operation<Boolean> right) implements Operation<Boolean> {
     @Override
-    public Boolean value(ParamStorage<Boolean> params) {
+    public Boolean value(ParamStorage params) {
         return left.value(params) && right.value(params);
     }
 

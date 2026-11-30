@@ -4,7 +4,7 @@ import net.kapitencraft.kap_lib.core.string_converter.param_storage.ParamStorage
 
 public record LiteralValueOperation<T>(T value) implements Operation<T> {
     @Override
-    public T value(ParamStorage<T> params) {
+    public T value(ParamStorage params) {
         return value;
     }
 
