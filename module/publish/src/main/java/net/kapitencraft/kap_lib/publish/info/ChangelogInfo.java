@@ -26,8 +26,8 @@ public record ChangelogInfo(String format, String style) {
     public String compileLog(Changelog log) {
         return switch (format) {
             case "html" -> log.toHtml();
-            case "md" -> log.toMd();
-            case "plain" -> log.toPlainText();
+            case "markdown" -> log.toMd();
+            case "text" -> log.toPlainText();
             default -> throw new IllegalArgumentException("unknown format: " + format);
         };
     }

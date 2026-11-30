@@ -360,8 +360,7 @@ tasks.register('autoPublish', JavaExec) {
 
     systemProperty("dcWebhook", getProperty("dcWebhook"))
     systemProperty('modrinthAuth', getProperty('modrinthAuth'))
-    if (hasProperty('curseforgeAuth'))
-        systemProperty('curseforgeAuth', getProperty('curseforgeAuth'))
+    systemProperty('curseforgeAuth', getProperty('curseforgeAuth'))
 }
 
 tasks.register('gitUpdate', Task) {

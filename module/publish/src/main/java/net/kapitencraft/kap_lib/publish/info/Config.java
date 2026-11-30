@@ -32,8 +32,8 @@ public record Config(AuthorInfo authorInfo,
             ModInfo modInfo = jsonDeserializationContext.deserialize(object.get("mod"), ModInfo.class);
             String mcVersion = GsonHelper.getAsString(object, "mc_version");
             String loaderVersion = GsonHelper.getAsString(object, "loader_version");
-            String modrinthId = GsonHelper.getOptionalAsString(object, "modrinth_id");
-            String curseforgeId = GsonHelper.getOptionalAsString(object, "curseforge_id");
+            String modrinthId = GsonHelper.getOptionalAsString(object, "modrinthId");
+            String curseforgeId = GsonHelper.getOptionalAsString(object, "curseforgeId");
             ArtifactInfo[] artifacts = object.has("artifacts") ? jsonDeserializationContext.deserialize(object.get("artifacts"), ArtifactInfo[].class) : new ArtifactInfo[0];
             boolean withSources = GsonHelper.getOptionalAsBoolean(object, "with_sources", false);
             DependencyInfo[] infos = jsonDeserializationContext.deserialize(object.get("dependencies"), DependencyInfo[].class);

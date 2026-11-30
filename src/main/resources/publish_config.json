@@ -1,6 +1,6 @@
 {
-  "modrinth_id": "IrKTRsiH",
-  "curseforge_id": "kaplib",
+  "modrinthId": "IrKTRsiH",
+  "curseforgeId": "kaplib",
   "dcWebhook": {
     "curseforgeEmoji": "<:curseforge:1575264824542371961>",
     "modrinthEmoji": "<:modrinth:1575264773631639644>",
@@ -21,7 +21,7 @@
   "mc_version": "${minecraft_version}",
   "loader_version": "${neo_version}",
   "changelog": {
-    "format": "md",
+    "format": "markdown",
     "style": "none"
   }
 }

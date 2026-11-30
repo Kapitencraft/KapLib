@@ -50,6 +50,7 @@ public class ModrinthPublish {
 
             byte[] requestData = accumulator.output();
 
+            AutoPublisher.LOGGER.info("publishing modrinth...");
             HttpResponse<String> response = client.send(builder.POST(HttpRequest.BodyPublishers.ofByteArray(requestData)).build(), HttpResponse.BodyHandlers.ofString());
 
             int responseCode = response.statusCode();
@@ -138,6 +139,7 @@ public class ModrinthPublish {
         data.put("file_parts", modules);
         data.put("primary_file", "primary");
         data.put("changelog", AutoPublisher.getChangelog());
+
 
         return AutoPublisher.GSON.toJson(data);
     }

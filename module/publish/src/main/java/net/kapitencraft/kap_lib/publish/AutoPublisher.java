@@ -2,7 +2,6 @@ package net.kapitencraft.kap_lib.publish;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonSyntaxException;
 import com.mojang.logging.LogUtils;
 import net.kapitencraft.kap_lib.publish.changelog.Changelog;
 import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
@@ -92,7 +91,7 @@ public class AutoPublisher {
                 if (config.modrinthId() != null)
                     ModrinthPublish.publish(config, client, source, info);
                 if (config.curseforgeId() != null) {
-                    //CurseforgePublish.publish(config, client, source, info);
+                    CurseforgePublish.publish(config, client, source, info);
                 }
                 if ((config.modrinthId() == null || info.modrinthVersionId != null) && (config.curseforgeId() == null || info.curseforgeVersionId != null)) {
                     LOGGER.info("successfully published version.");
@@ -131,7 +130,7 @@ public class AutoPublisher {
                 """.formatted(
                 webhookInfo.pingRoleId(),
                 config.modInfo().name(), config.modInfo().version(),
-                AutoPublisher.getChangelog().replaceAll("\n", "\\n"), //necessary to escape line feed to ensure the json parser doesn't have a mental breakdown
+                AutoPublisher.getChangelog().replaceAll("\n", "\\n"), //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
                 webhookInfo.color()
         ));
 
@@ -186,6 +185,15 @@ public class AutoPublisher {
 
     //region file verify
     record Source(String moduleName, File obj) {
+    }
+
+    static File findPrimary(List<Source> sources) {
+        for (Source source : sources) {
+            if (source.moduleName.equals("primary")) {
+                return source.obj;
+            }
+        }
+        throw new IllegalStateException("no primary source found!");
     }
 
     /**
