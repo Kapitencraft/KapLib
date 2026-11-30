@@ -7,7 +7,7 @@ import net.kapitencraft.kap_lib.core.string_converter.param_storage.ParamStorage
 public record IntegerAddArgument(Operation<Integer> left, Operation<Integer> right) implements Operation<Integer> {
 
     @Override
-    public Integer value(ParamStorage<Integer> params) {
+    public Integer value(ParamStorage params) {
         return left.value(params) + right.value(params);
     }
 

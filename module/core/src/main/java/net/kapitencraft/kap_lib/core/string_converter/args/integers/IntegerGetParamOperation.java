@@ -5,7 +5,7 @@ import net.kapitencraft.kap_lib.core.string_converter.param_storage.ParamStorage
 
 public record IntegerGetParamOperation(String paramName) implements Operation<Integer> {
     @Override
-    public Integer value(ParamStorage<Integer> params) {
+    public Integer value(ParamStorage params) {
         return params.get(paramName);
     }
 

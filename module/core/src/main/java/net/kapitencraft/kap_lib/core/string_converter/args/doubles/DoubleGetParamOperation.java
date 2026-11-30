@@ -5,7 +5,7 @@ import net.kapitencraft.kap_lib.core.string_converter.param_storage.ParamStorage
 
 public record DoubleGetParamOperation(String paramName) implements Operation<Double> {
     @Override
-    public Double value(ParamStorage<Double> params) {
+    public Double value(ParamStorage params) {
         return params.get(paramName);
     }
 

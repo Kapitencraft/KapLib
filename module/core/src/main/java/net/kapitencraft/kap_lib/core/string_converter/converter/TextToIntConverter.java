@@ -11,13 +11,14 @@ import java.util.List;
 
 public class TextToIntConverter extends TextToNumConverter<Integer> {
     public static final Codec<TextToIntConverter> CODEC = createCodec(TextToIntConverter::new);
-    private static final AlgebraOperationsStorage<Integer> OPERATIONS_STORAGE = new AlgebraOperationsStorage<>(
+    public static final AlgebraOperationsStorage<Integer> OPERATIONS_STORAGE = new AlgebraOperationsStorage<>(
             IntegerAddArgument::new,
             IntegerSubArgument::new,
             IntegerMulArgument::new,
             IntegerDivArgument::new,
             IntegerModArgument::new,
             IntegerPowArgument::new,
+            IntegerCompareOperation::new,
             Integer::parseInt,
             IntegerGetParamOperation::new
     );
@@ -27,7 +28,7 @@ public class TextToIntConverter extends TextToNumConverter<Integer> {
     }
 
     private static Operation<Integer> parse(String args) {
-        List<Token> tokens = TextToNumConverter.parseTokens(args);
+        List<Token> tokens = TextConverter.parseTokens(args);
         return new AlgebraParser<>(tokens, OPERATIONS_STORAGE).parse();
     }
 }

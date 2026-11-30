@@ -6,13 +6,13 @@ import net.kapitencraft.kap_lib.core.string_converter.args.Operation;
 import java.util.List;
 
 public class AlgebraParser<T extends Number> {
-    private final List<Token> code;
-    private int idx = 0;
-    private final AlgebraOperationsStorage<T> literalConverter;
+    protected final List<Token> code;
+    protected int idx = 0;
+    protected final AlgebraOperationsStorage<T> operationsStorage;
 
-    public AlgebraParser(List<Token> code, AlgebraOperationsStorage<T> literalConverter) {
+    public AlgebraParser(List<Token> code, AlgebraOperationsStorage<T> operationsStorage) {
         this.code = code;
-        this.literalConverter = literalConverter;
+        this.operationsStorage = operationsStorage;
     }
 
     public Operation<T> parse() {
@@ -27,8 +27,8 @@ public class AlgebraParser<T extends Number> {
             Operation<T> right = dotAlgebra();
 
             switch (token.type()) {
-                case ADD -> left = literalConverter.add().apply(left, right);
-                case SUB -> left = literalConverter.sub().apply(left, right);
+                case ADD -> left = operationsStorage.add().apply(left, right);
+                case SUB -> left = operationsStorage.sub().apply(left, right);
             }
         }
         return left;
@@ -42,9 +42,9 @@ public class AlgebraParser<T extends Number> {
             Operation<T> right = powAlgebra();
 
             switch (token.type()) {
-                case MUL -> left = literalConverter.mul().apply(left, right);
-                case DIV -> left = literalConverter.div().apply(left, right);
-                case MOD -> left = literalConverter.mod().apply(left, right);
+                case MUL -> left = operationsStorage.mul().apply(left, right);
+                case DIV -> left = operationsStorage.div().apply(left, right);
+                case MOD -> left = operationsStorage.mod().apply(left, right);
             }
         }
         return left;
@@ -56,19 +56,19 @@ public class AlgebraParser<T extends Number> {
         while (check(Token.TokenType.POW)) {
             advance();
             Operation<T> right = literal();
-            left = literalConverter.pow().apply(left, right);
+            left = operationsStorage.pow().apply(left, right);
         }
         return left;
     }
 
-    private Operation<T> literal() {
+    protected Operation<T> literal() {
         if (check(Token.TokenType.LIT)) {
-            return new LiteralValueOperation<>(literalConverter.literalExtractor().apply(advance().name()));
+            return new LiteralValueOperation<>(operationsStorage.literalExtractor().apply(advance().name()));
         }
-        return literalConverter.refExtractor().apply(advance().name());
+        return operationsStorage.refExtractor().apply(advance().name());
     }
 
-    private boolean check(Token.TokenType... types) {
+    protected boolean check(Token.TokenType... types) {
         if (isAtEnd()) return false;
         Token.TokenType type = peek().type();
         for (Token.TokenType tokenType : types) {
@@ -79,15 +79,15 @@ public class AlgebraParser<T extends Number> {
         return false;
     }
 
-    private boolean isAtEnd() {
+    protected boolean isAtEnd() {
         return code.size() <= idx;
     }
 
-    private Token peek() {
+    protected Token peek() {
         return code.get(idx);
     }
 
-    private Token advance() {
+    protected Token advance() {
         return code.get(idx++);
     }
 }

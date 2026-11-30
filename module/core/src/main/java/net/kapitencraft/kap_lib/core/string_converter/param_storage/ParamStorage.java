@@ -3,20 +3,21 @@ package net.kapitencraft.kap_lib.core.string_converter.param_storage;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ParamStorage<T> {
+public class ParamStorage {
 
-    private final Map<String, T> params = new HashMap<>();
+    private final Map<String, Object> params = new HashMap<>();
 
     public ParamStorage() {
     }
 
-    public ParamStorage(Map<String, T> map) {
+    public ParamStorage(Map<String, Object> map) {
         params.putAll(map);
     }
 
 
-    public T get(String id) {
-        return params.get(id);
+    @SuppressWarnings("unchecked")
+    public <T> T get(String id) {
+        return (T) params.get(id);
     }
 
     public boolean contains(String id) {

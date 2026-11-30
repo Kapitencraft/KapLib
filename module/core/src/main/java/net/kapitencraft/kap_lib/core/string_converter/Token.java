@@ -9,6 +9,12 @@ public record Token(String name, TokenType type) {
         DIV, MUL,
         ADD, SUB,
         MOD, POW,
-        REF, LIT;
+        REF, LIT,
+        AND, OR,
+        XOR, NOT,
+        LE, GE, //lesser-equal, greater-equal
+        L, G, //lesser, greater
+        E, UE, //equal, unequal
+        TRUE, FALSE;
     }
 }
