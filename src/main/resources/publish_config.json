@@ -1,9 +1,10 @@
 {
   "modrinthId": "IrKTRsiH",
-  "curseforgeId": "kaplib",
+  "curseforgeId": "1068347",
   "dcWebhook": {
     "curseforgeEmoji": "<:curseforge:1575264824542371961>",
     "modrinthEmoji": "<:modrinth:1575264773631639644>",
+    "loaderEmoji": "<:neoforge:1577076655246282803>",
     "color": 5300,
     "pingRoleId": "1459138067683344447"
   },

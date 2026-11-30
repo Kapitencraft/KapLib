@@ -1,14 +1,3 @@
 # Publish Module
 
-fixed errors during publish not showing up in log.
-
-# Core Module
-
-fixed TextToNumConverters failing to convert back to text due to order of operation issues.
-fixed TextToBoolConverters not working
-reworked ParamStorage to be type independent (unsafe)
-added comparator operations to AlgebraOperationStorage
-
-# Loot Module
-
-fixed EnchantmentAddItemModifier not loading correctly due to empty provider string
+added Loader and Game version as fields to webhook notification.

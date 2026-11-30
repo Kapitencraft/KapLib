@@ -19,7 +19,7 @@ import java.util.*;
 
 public class CurseforgePublish {
 
-    private static final String API_URL = "https://minecraft.curseforge.com/api/projects/";
+    private static final String API_URL = "https://www.curseforge.com/api/projects/";
 
     /**
      * @param config the config to use for the publishing
@@ -124,7 +124,7 @@ public class CurseforgePublish {
         return """
                 --%s\r
                 Content-Disposition: form-data; name="file"; filename="%s"\r
-                Content-Type:application/java-archive\r
+                Content-Type: application/java-archive\r
                 \r
                 """.formatted(boundary, file.getName());
     }

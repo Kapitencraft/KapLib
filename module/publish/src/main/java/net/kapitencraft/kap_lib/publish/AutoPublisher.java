@@ -130,16 +130,28 @@ public class AutoPublisher {
                 """.formatted(
                 webhookInfo.pingRoleId(),
                 config.modInfo().name(), config.modInfo().version(),
-                AutoPublisher.getChangelog().replaceAll("\n", "\\n"), //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
+                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\n"), //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
                 webhookInfo.color()
         ));
+
+        contentBuilder.append("""
+                {
+                    "name": "Game Version",
+                    "value": "%s",
+                    "inline": true
+                """.formatted(config.mcVersion()));
+        contentBuilder.append("""
+                {
+                    "name": "Loader",
+                    "value": "%s Neoforge",
+                    "inline": true
+                """.formatted(config.webhookInfo().loaderEmoji()));
 
         if (info.modrinthVersionId != null) {
             contentBuilder.append("""
                                     {
                                         "name": "%s Modrinth",
-                                        "value": "https://www.modrinth.com/mod/%s/version/%s",
-                                        "inline": true
+                                        "value": "https://www.modrinth.com/mod/%s/version/%s"
                                     }
                     """.formatted(
                     webhookInfo.modrinthEmoji(),
@@ -151,8 +163,7 @@ public class AutoPublisher {
             contentBuilder.append("""
                     ,{
                                         "name": "%s Curseforge",
-                                        "value": "https://www.curseforge.com/minecraft/mc_mods/%s/download/%s",
-                                        "inline": true
+                                        "value": "https://www.curseforge.com/minecraft/mc_mods/%s/download/%s"
                                     }""".formatted(
                     webhookInfo.curseforgeEmoji(),
                     config.curseforgeId(), info.curseforgeVersionId
