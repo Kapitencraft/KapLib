@@ -9,8 +9,8 @@ import java.util.function.Function;
 
 public abstract class TextToNumConverter<T extends Number> extends TextConverter<T> {
 
-    public TextToNumConverter(Operation<T> operation) {
-        super(operation);
+    public TextToNumConverter(Operation<T> operation, String code) {
+        super(operation, code);
     }
 
     protected static List<Token> parseTokens(String args) {

@@ -1,6 +1,5 @@
 package net.kapitencraft.kap_lib.loot.modifiers;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -28,16 +27,16 @@ public class EnchantmentAddItemModifier extends AddItemModifier {
             addItemCodecStart(enchantmentAddItemModifierInstance).and(
                     Enchantment.CODEC.fieldOf("enchantment").forGetter(i -> i.enchantment)
             ).and(
-                    Codec.STRING.fieldOf("provider").forGetter(i -> "") //TODO
+                    TextToDoubleConverter.CODEC.fieldOf("provider").forGetter(i -> i.chanceProvider)
             ).apply(enchantmentAddItemModifierInstance, EnchantmentAddItemModifier::new)
     );
     private final Holder<Enchantment> enchantment;
     private final TextToDoubleConverter chanceProvider;
 
     @SuppressWarnings("all")
-    protected EnchantmentAddItemModifier(LootItemCondition[] conditionsIn, Item item, float chance, int maxAmount, Optional<DataComponentPatch> tag, Holder<Enchantment> enchantment, String provider) {
+    protected EnchantmentAddItemModifier(LootItemCondition[] conditionsIn, Item item, float chance, int maxAmount, Optional<DataComponentPatch> tag, Holder<Enchantment> enchantment, TextToDoubleConverter provider) {
         super(conditionsIn, item, chance, maxAmount, tag.orElse(null));
-        this.chanceProvider = new TextToDoubleConverter(provider);
+        this.chanceProvider = provider;
         this.enchantment = enchantment;
     }
 
@@ -96,7 +95,7 @@ public class EnchantmentAddItemModifier extends AddItemModifier {
         }
 
         public EnchantmentAddItemModifier build() {
-            return new EnchantmentAddItemModifier(conditions.toArray(LootItemCondition[]::new), item, chance, maxAmount, Optional.ofNullable(tag), enchantment, provider);
+            return new EnchantmentAddItemModifier(conditions.toArray(LootItemCondition[]::new), item, chance, maxAmount, Optional.ofNullable(tag), enchantment, new TextToDoubleConverter(provider));
         }
     }
 }

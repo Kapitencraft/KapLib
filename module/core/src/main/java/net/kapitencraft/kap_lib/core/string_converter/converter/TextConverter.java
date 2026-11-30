@@ -12,13 +12,15 @@ public abstract class TextConverter<T> {
     }
 
     private final Operation<T> operation;
+    private final String code;
 
-    protected TextConverter(Operation<T> operation) {
+    protected TextConverter(Operation<T> operation, String code) {
         this.operation = operation;
+        this.code = code;
     }
 
     private String toLiteral() {
-        return operation.literal();
+        return code;
     }
 
     @Override

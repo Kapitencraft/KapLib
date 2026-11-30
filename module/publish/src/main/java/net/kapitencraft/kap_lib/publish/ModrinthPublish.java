@@ -22,6 +22,12 @@ import java.util.stream.Stream;
 public class ModrinthPublish {
     private static final String API_URL = "https://api.modrinth.com/v2/version";
 
+    /**
+     * @param config the publication config containing data such as versions and dependency information
+     * @param client the http client used to send the request
+     * @param sources the sources to publish
+     * @param info the result info used to store the created version IDs for further use
+     */
     @SuppressWarnings("unchecked")
     static void publish(Config config, HttpClient client, List<AutoPublisher.Source> sources, AutoPublisher.ResultInfo info) {
         String modName = config.modInfo().name();
@@ -77,7 +83,7 @@ public class ModrinthPublish {
                 AutoPublisher.LOGGER.error("description: {}", data.get("description"));
             }
         } catch (Exception e) {
-            AutoPublisher.LOGGER.error("Error accessing API:");
+            AutoPublisher.LOGGER.error("Error accessing API: {}", e.getMessage());
             e.printStackTrace(System.err);
         }
     }

@@ -23,7 +23,7 @@ public class TextToIntConverter extends TextToNumConverter<Integer> {
     );
 
     public TextToIntConverter(String args) {
-        super(parse(args));
+        super(parse(args), args);
     }
 
     private static Operation<Integer> parse(String args) {

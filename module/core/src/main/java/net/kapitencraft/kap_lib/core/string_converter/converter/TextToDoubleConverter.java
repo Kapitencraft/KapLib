@@ -23,7 +23,7 @@ public class TextToDoubleConverter extends TextToNumConverter<Double> {
     );
 
     public TextToDoubleConverter(String args) {
-        super(parse(args));
+        super(parse(args), args);
     }
 
     private static Operation<Double> parse(String args) {

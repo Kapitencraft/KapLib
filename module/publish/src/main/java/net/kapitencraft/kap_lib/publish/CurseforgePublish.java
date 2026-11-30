@@ -1,6 +1,7 @@
 package net.kapitencraft.kap_lib.publish;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
 import net.kapitencraft.kap_lib.publish.info.ArtifactInfo;
 import net.kapitencraft.kap_lib.publish.info.Config;
@@ -22,9 +23,10 @@ public class CurseforgePublish {
 
     /**
      * @param config the config to use for the publishing
+     * @param client the Http client used to publish the resource
+     * @param sources the sources to publish. will only accept the primary source as curseforge API doesn't allow for other archives to be added
      * @param info   the result info to store the version id for further use
      */
-    //TODO make working
     static void publish(Config config, HttpClient client, List<AutoPublisher.Source> sources, AutoPublisher.ResultInfo info) {
         ModInfo modInfo = config.modInfo();
         try {
@@ -73,13 +75,18 @@ public class CurseforgePublish {
                 return;
             }
 
-            Map<String, Object> data = AutoPublisher.GSON.fromJson(response.body(), Map.class);
+            try {
+                Map<String, Object> data = AutoPublisher.GSON.fromJson(response.body(), Map.class);
+                String id = data.get("id").toString();
+                AutoPublisher.LOGGER.info("successfully created new version with id '{}'", id);
+                info.curseforgeVersionId = id;
+            } catch (JsonSyntaxException e) {
+                AutoPublisher.LOGGER.error("error parsing response: {}", e.getMessage());
+                AutoPublisher.LOGGER.error("response: {}", response.body());
+            }
 
-            String id = data.get("id").toString();
-            AutoPublisher.LOGGER.info("successfully created new version with id '{}'", id);
-            info.curseforgeVersionId = id;
         } catch (Exception e) {
-            AutoPublisher.LOGGER.error("Error accessing API:");
+            AutoPublisher.LOGGER.error("Error accessing API: {}", e.getMessage());
             e.printStackTrace(System.err);
         }
     }

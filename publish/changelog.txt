@@ -1,5 +1,11 @@
 # Publish Module
 
-fixed Curseforge Publish not working (:pray:)
-renamed publish_config.json # changelog$format = "md" to "markdown" and `plain` to `text` to better resemble the names used in curseforge API
-renamed publish_config.json # `modrinth_id` and `curseforge_id` to `modrinthId` and `curseforgeId` respectively to match formatting of other configuration content
+fixed errors during publish not showing up in log.
+
+# Core Module
+
+fixed TextToNumConverters failing to convert back to text due to order of operation issues.
+
+# Loot Module
+
+fixed EnchantmentAddItemModifier not loading correctly due to empty provider string

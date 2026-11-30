@@ -93,7 +93,7 @@ public class AutoPublisher {
                 if (config.curseforgeId() != null) {
                     CurseforgePublish.publish(config, client, source, info);
                 }
-                if ((config.modrinthId() == null || info.modrinthVersionId != null) && (config.curseforgeId() == null || info.curseforgeVersionId != null)) {
+                if (info.curseforgeVersionId != null || info.modrinthVersionId != null) {
                     LOGGER.info("successfully published version.");
                     sendMessageToWebhook(client, info, config);
                     clearChangelog(config.assetsInfo().changelogPath());
@@ -101,7 +101,7 @@ public class AutoPublisher {
                 }
             }
         } catch (Exception e) {
-            LOGGER.error("Error accessing API:");
+            LOGGER.error("Error accessing API: {}", e.getMessage());
             e.printStackTrace(System.err);
         }
     }
