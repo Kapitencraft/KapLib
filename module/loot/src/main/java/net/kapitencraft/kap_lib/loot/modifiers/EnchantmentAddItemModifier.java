@@ -46,7 +46,7 @@ public class EnchantmentAddItemModifier extends AddItemModifier {
         if (!(param instanceof LivingEntity living)) return generatedLoot;
         ItemStack stack = living.getMainHandItem();
         double enchLevel = stack.getEnchantmentLevel(enchantment);
-        addItem(generatedLoot::add, context, (float) (chance * chanceProvider.transfer(new ParamStorage<>(Map.of("ench", enchLevel)))));
+        addItem(generatedLoot::add, context, (float) (chance * chanceProvider.transfer(new ParamStorage(Map.of("ench", enchLevel)))));
         return generatedLoot;
     }
 
