@@ -106,7 +106,6 @@ public class AutoPublisher {
         }
     }
 
-    @SuppressWarnings("RedundantEscapeInRegexReplacement")
     private static void sendMessageToWebhook(HttpClient client, ResultInfo info, Config config) {
         String dcWebhook = System.getProperty("dcWebhook");
         if (dcWebhook == null)
@@ -124,13 +123,13 @@ public class AutoPublisher {
                     "embeds": [
                         {
                             "title": "%s version %s released!",
-                            "description": "**Changelog**\\n %s",
+                            "description": "**Changelog**\\n%s",
                             "color": %s,
                             "fields": [
                 """.formatted(
                 webhookInfo.pingRoleId(),
                 config.modInfo().name(), config.modInfo().version(),
-                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\n"), //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
+                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\\\n"), //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
                 webhookInfo.color()
         ));
 
@@ -249,7 +248,8 @@ public class AutoPublisher {
     //endregion
 
     private static void saveDataCache(String modVersion) throws IOException {
-        Files.createFile(DATA_CACHE.toPath());
+        DATA_CACHE.getParentFile().mkdirs();
+        DATA_CACHE.createNewFile();
         FileWriter writer = new FileWriter(DATA_CACHE);
         writer.write(modVersion);
         writer.close();

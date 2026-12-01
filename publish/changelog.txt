@@ -1,3 +1,4 @@
 # Publish Module
 
-added Loader and Game version as fields to webhook notification.
+fixed Curseforge publish not working due to argument mismatch
+fixed webhook not rendering changelog correctly

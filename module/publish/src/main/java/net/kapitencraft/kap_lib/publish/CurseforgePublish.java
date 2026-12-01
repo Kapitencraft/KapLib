@@ -39,7 +39,7 @@ public class CurseforgePublish {
             versions.addAll(config.environment().getSides());
 
             // Add text part
-            String requestData = getMetaData(boundary, modInfo.name(), modInfo.version(), config.archives(), config.dependencies(), versions.toArray(String[]::new), config.changelogInfo().format());
+            String requestData = getMetaData(boundary, modInfo.name(), modInfo.version(), config.dependencies(), versions.toArray(String[]::new), config.changelogInfo().format());
 
             // Add file part
             String fileHeader = getFileHeader(boundary, mainFile);
@@ -92,21 +92,21 @@ public class CurseforgePublish {
     }
 
     private static void appendAuth(HttpRequest.Builder request, Config config, String modName, String modVersion) {
-        request.header("User-Agent", String.format(config.authorInfo().name() + "/%s/%s (%s)", modName, modVersion, config.authorInfo().email()));
+        request.header("User-Agent", String.format("%s/%s/%s (%s)", config.authorInfo().name(), modName, modVersion, config.authorInfo().email()));
         request.header("X-Api-Token", AutoPublisher.getAuth(false));
     }
 
-    private static String getMetaData(String boundary, String modName, String modVersion, ArtifactInfo[] extraFiles, DependencyInfo[] dependencies, String[] versionData, String changelogStyle) throws IOException {
+    private static String getMetaData(String boundary, String modName, String modVersion, DependencyInfo[] dependencies, String[] versionData, String changelogStyle) throws IOException {
         return """
                 --%s\r
                 Content-Disposition: form-data; name="metadata"\r
                 Content-Type: application/json\r
                 \r
                 %s\r
-                """.formatted(boundary, getVersionData(modName, modVersion, changelogStyle, dependencies, extraFiles, versionData));
+                """.formatted(boundary, getVersionData(modName, changelogStyle, modVersion, dependencies, versionData));
     }
 
-    private static String getVersionData(String modName, String changelogStyle, String modVersion, DependencyInfo[] dependencies, ArtifactInfo[] extraFiles, String[] versionData) throws IOException {
+    private static String getVersionData(String modName, String changelogStyle, String modVersion, DependencyInfo[] dependencies, String[] versionData) throws IOException {
         Map<String, Object> data = new HashMap<>();
 
         data.put("changelog", AutoPublisher.getChangelog());
