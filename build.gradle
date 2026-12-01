@@ -433,29 +433,32 @@ neoForge {
 }
 
 tasks.named('processResources', ProcessResources) {
-    filesMatching('publish_config.json') {
-        String artifactData =
-                bundles.stream().map {
-                    String name = it.name.substring(7)
-                    return """
+    String artifactData =
+            bundles.stream().map {
+                String name = it.name.substring(7)
+                return """
 {
     "artifactPath": "bundle/${name}/build/libs",
     "artifactName": "kap_lib-bundle-${name}-${version}"
 }
 """}.collect(Collectors.joining(', ', '[', ']'))
+    def publishProperties = [
+            'mod_id': mod_id,
+            'mod_name': mod_name,
+            'mod_version': mod_version,
+            'minecraft_version': mc_version,
+            'neo_version': neo_version,
+            'artifacts': artifactData
+    ]
 
-        expand(
-                'mod_id': mod_id,
-                'mod_name': mod_name,
-                'mod_version': mod_version,
-                'minecraft_version': mc_version,
-                'neo_version': neo_version,
-                'artifacts': artifactData
-        )
+    filesMatching('publish_config.json') {
+        expand(publishProperties)
     }
+    inputs.properties(publishProperties)
 }
 
 tasks.named('assemble').configure {
+    dependsOn('processResources')
     dependsOn(subprojects.collect {
         it.tasks.named("build")
     })
