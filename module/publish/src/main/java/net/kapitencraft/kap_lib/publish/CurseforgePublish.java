@@ -19,7 +19,7 @@ import java.util.*;
 
 public class CurseforgePublish {
 
-    private static final String API_URL = "https://www.curseforge.com/api/projects/";
+    private static final String API_URL = "https://minecraft.curseforge.com/api/projects/";
 
     /**
      * @param config the config to use for the publishing

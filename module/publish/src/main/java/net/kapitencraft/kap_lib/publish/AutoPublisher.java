@@ -85,7 +85,7 @@ public class AutoPublisher {
 
         try {
             try (HttpClient client = HttpClient.newBuilder()
-                    .followRedirects(HttpClient.Redirect.ALWAYS)
+                    .followRedirects(HttpClient.Redirect.NEVER)
                     .build()) {
                 ResultInfo info = new ResultInfo();
                 if (config.modrinthId() != null)
@@ -138,12 +138,14 @@ public class AutoPublisher {
                     "name": "Game Version",
                     "value": "%s",
                     "inline": true
+                }
                 """.formatted(config.mcVersion()));
         contentBuilder.append("""
                 {
                     "name": "Loader",
                     "value": "%s Neoforge",
                     "inline": true
+                }
                 """.formatted(config.webhookInfo().loaderEmoji()));
 
         if (info.modrinthVersionId != null) {
@@ -178,9 +180,10 @@ public class AutoPublisher {
 
         try {
             HttpResponse<String> response = client.send(builder.POST(HttpRequest.BodyPublishers.ofString(contentBuilder.toString())).build(), HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200 && response.statusCode() != 204)
+            if (response.statusCode() != 200 && response.statusCode() != 204) {
                 LOGGER.warn("got response code {}: {}", response.statusCode(), response.body());
-            else
+                LOGGER.warn("original message: \n{}", contentBuilder);
+            } else
                 LOGGER.info("successfully send webhook info.");
         } catch (IOException e) {
             LOGGER.error("unable to send webhook due to IO error: {}", e.getMessage());

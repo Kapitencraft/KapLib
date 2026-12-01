@@ -1,4 +1,4 @@
 # Publish Module
 
-fixed Curseforge publish not working due to argument mismatch
-fixed webhook not rendering changelog correctly
+fixed webhook not working due to missing `}` in the request body
+fixed curseforge publish not working correctly due to endpoint mismatch and request issue

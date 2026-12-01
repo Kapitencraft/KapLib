@@ -353,7 +353,13 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 
+tasks.register('ProjectPublish') {
+    dependsOn(':build', ':gitUpdate', ':autoPublish')
+}
+
 tasks.register('autoPublish', JavaExec) {
+    mustRunAfter('gitUpdate')
+
     mainClass = 'net.kapitencraft.kap_lib.publish.AutoPublisher'
 
     classpath = sourceSets.main.runtimeClasspath
@@ -364,6 +370,7 @@ tasks.register('autoPublish', JavaExec) {
 }
 
 tasks.register('gitUpdate', Task) {
+    mustRunAfter('build')
     def publishConfig = file('run/PublishCache.txt')
 
     if (publishConfig.exists()) {
