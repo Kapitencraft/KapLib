@@ -16,7 +16,7 @@ public interface ComponentRegistries {
     }
 
     interface Keys {
-        ResourceKey<Registry<GlyphEffect<?>>> GLYPH_EFFECTS = createRegistry("bonus_serializers");
+        ResourceKey<Registry<GlyphEffect<?>>> GLYPH_EFFECTS = createRegistry("glyph_effects");
 
         @SuppressWarnings("SameParameterValue")
         private static <T> ResourceKey<Registry<T>> createRegistry(String id) {
