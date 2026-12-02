@@ -129,7 +129,8 @@ public class AutoPublisher {
                 """.formatted(
                 webhookInfo.pingRoleId(),
                 config.modInfo().name(), config.modInfo().version(),
-                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\\\n"), //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
+                //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
+                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\\\n") + "\\\\n",
                 webhookInfo.color()
         ));
 
@@ -138,14 +139,14 @@ public class AutoPublisher {
                     "name": "Game Version",
                     "value": "%s",
                     "inline": true
-                }
+                },
                 """.formatted(config.mcVersion()));
         contentBuilder.append("""
                 {
                     "name": "Loader",
                     "value": "%s Neoforge",
                     "inline": true
-                }
+                },
                 """.formatted(config.webhookInfo().loaderEmoji()));
 
         if (info.modrinthVersionId != null) {
@@ -250,6 +251,7 @@ public class AutoPublisher {
 
     //endregion
 
+    @SuppressWarnings("ResultOfMethodCallIgnored")
     private static void saveDataCache(String modVersion) throws IOException {
         DATA_CACHE.getParentFile().mkdirs();
         DATA_CACHE.createNewFile();

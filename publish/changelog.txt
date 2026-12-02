@@ -1,4 +1,17 @@
+# General
+
+fixed a bug causing any module having compatibilities with modules providing interface injection to crash on startup
+
+# Component Module
+
+fixed bug with registry using the same name as the BONUS_SERIALIZERS registry
+
+# DataGeneration Module
+
+added brightness parameter to pale transfer
+
 # Publish Module
 
-fixed webhook not working due to missing `}` in the request body
-fixed curseforge publish not working correctly due to endpoint mismatch and request issue
+fixed webhook automation not working due to missing `,`.
+fixed curseforge publish returning a floating point ID instead of an integer ID
+changed format of dependency object to match overall JSON format

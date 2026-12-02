@@ -77,7 +77,7 @@ public class CurseforgePublish {
 
             try {
                 Map<String, Object> data = AutoPublisher.GSON.fromJson(response.body(), Map.class);
-                String id = data.get("id").toString();
+                String id = String.valueOf((int) (double) data.get("id")); //hardcoded response fix
                 AutoPublisher.LOGGER.info("successfully created new version with id '{}'", id);
                 info.curseforgeVersionId = id;
             } catch (JsonSyntaxException e) {

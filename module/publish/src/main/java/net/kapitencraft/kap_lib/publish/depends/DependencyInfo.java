@@ -31,9 +31,9 @@ public record DependencyInfo(String modrinthId, String curseforgeId, String vers
         public DependencyInfo deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (!jsonElement.isJsonObject()) throw new JsonParseException("dependency info must be object");
             JsonObject object = jsonElement.getAsJsonObject();
-            String modrinthId = GsonHelper.getOptionalAsString(object, "modrinth_id");
-            String curseforgeId = GsonHelper.getOptionalAsString(object, "curseforge_id");
-            String versionName = GsonHelper.getAsString(object, "version_name");
+            String modrinthId = GsonHelper.getOptionalAsString(object, "modrinthId");
+            String curseforgeId = GsonHelper.getOptionalAsString(object, "curseforgeId");
+            String versionName = GsonHelper.getAsString(object, "versionName");
             DependencyType depType = jsonDeserializationContext.deserialize(object.get("type"), DependencyType.class);
             int ordinal = GsonHelper.getOptionalAsInt(object, "ordinal", 0);
             return new DependencyInfo(modrinthId, curseforgeId, versionName, depType, ordinal);
