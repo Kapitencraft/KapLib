@@ -2,6 +2,10 @@
 
 fixed a bug causing any module having compatibilities with modules providing interface injection to crash on startup
 
+# Attribute Module
+
+fixed ferocity not working due to missing data files
+
 # Component Module
 
 fixed bug with registry using the same name as the BONUS_SERIALIZERS registry
@@ -9,6 +13,10 @@ fixed bug with registry using the same name as the BONUS_SERIALIZERS registry
 # DataGeneration Module
 
 added brightness parameter to pale transfer
+
+# Enchantment Module
+
+fixed shift description markers also showing when no enchantments
 
 # Publish Module
 

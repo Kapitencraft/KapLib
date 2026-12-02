@@ -25,7 +25,7 @@ public abstract class AddEnchantmentTooltipMixin {
 
     @Inject(method = "addToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item$TooltipContext;registries()Lnet/minecraft/core/HolderLookup$Provider;"))
     private void addShiftNotice(Item.TooltipContext context, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag, CallbackInfo ci) {
-        if (!Screen.hasShiftDown()) {
+        if (!((ItemEnchantments) (Object) this).isEmpty() && !Screen.hasShiftDown()) {
             tooltipAdder.accept(Component.translatable("ench_desc.shift"));
         }
     }
