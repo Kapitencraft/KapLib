@@ -468,13 +468,17 @@ public abstract class TextureProvider implements DataProvider {
     /**
      * reduces texture to grey scaled by calculating the brightness of the color and applying it to all channels
      */
-    protected record Pale() implements Converter {
-        public static final Converter INSTANCE = new Pale();
+    protected record Pale(float brightness) implements Converter {
+        public static final Pale INSTANCE = new Pale(1);
+
+        public static Pale create(float brightness) {
+            return new Pale(brightness);
+        }
 
         @Override
         public NativeImage convert(NativeImage in, ExistingFileHelper helper) {
             return in.mappedCopy(i -> {
-                double brightness = Color.fromARGBPacked(i).brightness();
+                double brightness = Color.fromARGBPacked(i).brightness() * brightness();
                 return new Color((float) brightness, (float) brightness, (float) brightness, FastColor.ARGB32.alpha(i) / 255f).pack();
             });
         }
