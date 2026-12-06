@@ -368,24 +368,23 @@ tasks.register('autoPublish', JavaExec) {
     systemProperty('curseforgeAuth', getProperty('curseforgeAuth'))
 }
 
-tasks.register('gitUpdate', Task) {
-    mustRunAfter('build')
+def gitAdd = tasks.register('gitAdd', Exec) {
     def publishConfig = file('run/PublishCache.txt')
 
     if (publishConfig.exists()) {
         if (mod_version == publishConfig.text) throw new IllegalStateException("Version ID already published")
     }
 
-    doLast {
-        exec {
-            commandLine 'git', 'add', '.'
-        }
+    mustRunAfter('build')
+    commandLine 'git', 'add', '.'
+}
 
-        exec {
-            commandLine 'git', 'commit', '-m', 'update ' + mod_version
-            ignoreExitValue = true //ensure it doesn't crash when there's nothing to commit
-        }
-    }
+tasks.register('gitUpdate', Exec) {
+    dependsOn(gitAdd)
+    mustRunAfter(gitAdd)
+
+    commandLine 'git', 'commit', '-m', "update ${mod_version}".toString()
+    ignoreExitValue = true
 }
 
 repositories {
