@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -57,7 +56,6 @@ public class MultiblockStructureConfigurationBlockEntityRenderer implements Bloc
 
     @SuppressWarnings("DataFlowIssue")
     private void renderInvisibleBlocks(MultiblockStructureConfigurationBlockEntity blockEntity, MultiBufferSource bufferSource, PoseStack poseStack) {
-        DebugRenderer.renderFloatingText(poseStack, bufferSource, "test", 0, 5, 0, 0xFFFF0000);
         BlockGetter blockgetter = blockEntity.getLevel();
         BlockPos renderOrigin = blockEntity.getBlockPos().offset(blockEntity.getRelativeStructurePos());
 
@@ -68,16 +66,7 @@ public class MultiblockStructureConfigurationBlockEntityRenderer implements Bloc
             BlockPos relativeStructure = blockpos2.subtract(renderOrigin);
             MultiblockStructureConfiguration.BlockInstance instance = blockEntity.getInfo(relativeStructure);
             if (!blockstate.isAir()) {
-                if (instance == null || instance.isState()) {
-                    //AABB pos = AABB.encapsulatingFullBlocks(relative, relative);
-                    //DebugRenderer.renderFilledBox(poseStack, bufferSource,
-                    //        pos,
-                    //        0,
-                    //        0,
-                    //        1,
-                    //        .5f
-                    //);
-                } else if (instance.getTag() != null) {
+                if (instance != null && instance.getTag() != null) {
                     renderFloatingText(poseStack, bufferSource,
                             instance.getTag().location().toString(),
                             relative.getX() + .5f, relative.getY() + .5f, relative.getZ() + .5f,
@@ -88,6 +77,11 @@ public class MultiblockStructureConfigurationBlockEntityRenderer implements Bloc
                 }
             }
         }
+
+        //if (blockEntity.selectedBP != null) {
+        //    BlockPos selected = blockEntity.selectedBP.subtract(blockEntity.getRelativeStructurePos());
+        //    DebugRenderer.renderFilledBox(poseStack, bufferSource, selected, selected, 0, 1, 0, .1f);
+        //}
 
         VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.lines());
         Vec3i size = blockEntity.getStructureSize().offset(blockEntity.getRelativeStructurePos());

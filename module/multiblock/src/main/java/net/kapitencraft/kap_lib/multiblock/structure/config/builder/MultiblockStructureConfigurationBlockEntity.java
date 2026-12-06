@@ -74,6 +74,7 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
     //region client data
     public @Nullable Direction.Axis selectedQuantifierAxis = null;
     int selectedQuantifierIdx = -1;
+    public BlockPos selectedBP;
     //endregion
 
     public MultiblockStructureConfigurationBlockEntity(BlockPos pos, BlockState blockState) {

@@ -31,10 +31,9 @@ public class MBClientEvents {
         if (Minecraft.getInstance().screen != null)
             return;
 
-        if (ConfiguratorItemHandler.onMouseScroll(event.getScrollDeltaY()))
+        if (ConfiguratorItemHandler.onMouseScroll((int) event.getScrollDeltaY()))
             event.setCanceled(true);
     }
-
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {

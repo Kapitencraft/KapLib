@@ -4,6 +4,7 @@ import net.kapitencraft.kap_lib.multiblock.registry.MBItemComponentTypes;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfigurationBlockEntity;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.item.ConfigurationTool;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +15,8 @@ import org.jetbrains.annotations.Nullable;
 public class ConfiguratorItemHandler {
     private static @Nullable MultiblockStructureConfigurationBlockEntity refPoint;
     private static ConfigurationTool tool = ConfigurationTool.MODIFY_QUANTIFIERS;
+    private static int toolIdx = 0;
+    private static BlockPos selectedBP;
 
     public static void onKeyInput(int key) {
 
@@ -21,8 +24,12 @@ public class ConfiguratorItemHandler {
 
     public static void onClickWithConfigurator(UseOnContext context) {
         if (refPoint != null) {
-            Direction.Axis axis = context.getClickedFace().getAxis();
-            refPoint.selectOrCreateQuantifier(context.getClickedPos(), axis);
+            if (tool == ConfigurationTool.MODIFY_QUANTIFIERS) {
+                Direction.Axis axis = context.getClickedFace().getAxis();
+                refPoint.selectOrCreateQuantifier(context.getClickedPos(), axis);
+            } else {
+                refPoint.selectedBP = context.getClickedPos();
+            }
         }
     }
 
@@ -62,18 +69,6 @@ public class ConfiguratorItemHandler {
         return blockEntity == refPoint;
     }
 
-    public static boolean onMouseScroll(double scrollDeltaY) {
-        if (refPoint != null) {
-            if (tool == ConfigurationTool.MODIFY_QUANTIFIERS && refPoint.selectedQuantifierAxis != null) {
-                LocalPlayer player = Minecraft.getInstance().player;
-                int direction = getDirectionOnHorizontalAxis(refPoint.selectedQuantifierAxis, player.getYRot(), player.getXRot());
-                refPoint.updateQuantifier((int) scrollDeltaY, direction);
-                return true;
-            }
-        }
-        return false;
-    }
-
     private static int getDirectionOnHorizontalAxis(Direction.Axis axis, float rotY, float rotX) {
         //0 = south, 90 = west
         //180 = north, 270 = east
@@ -87,5 +82,34 @@ public class ConfiguratorItemHandler {
             return (rotY - 90) < 90 ? -1 : 1;
         }
         return rotY < 90 || rotY > 270 ? 1 : -1;
+    }
+
+    public static boolean onMouseScroll(int scrollDeltaY) {
+        if (Screen.hasAltDown()) {
+            toolIdx += scrollDeltaY;
+            toolIdx %= ConfigurationTool.values().length;
+            while (toolIdx < 0)
+                toolIdx += ConfigurationTool.values().length;
+            tool = ConfigurationTool.values()[toolIdx];
+            return true;
+        }
+        if (refPoint != null) {
+            if (tool == ConfigurationTool.MODIFY_QUANTIFIERS) {
+                if (refPoint.selectedQuantifierAxis != null) {
+                    LocalPlayer player = Minecraft.getInstance().player;
+                    int direction = getDirectionOnHorizontalAxis(refPoint.selectedQuantifierAxis, player.getYRot(), player.getXRot());
+                    refPoint.updateQuantifier(scrollDeltaY, direction);
+                    return true;
+                }
+            } else if (tool == ConfigurationTool.CHANGE_BLOCK) {
+                if (refPoint.selectedBP != null) {
+                    LocalPlayer player = Minecraft.getInstance().player;
+                    while (scrollDeltaY-- > 0)
+                        refPoint.cycleState(refPoint.selectedBP, player);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
