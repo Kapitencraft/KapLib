@@ -35,6 +35,7 @@ public class CurseforgePublish {
             String boundary = "----Boundary" + UUID.randomUUID();
             List<String> versions = new ArrayList<>();
             versions.add("Neoforge");
+            versions.add("Java 21");
             versions.add(config.mcVersion());
             versions.addAll(config.environment().getSides());
 

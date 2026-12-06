@@ -16,10 +16,14 @@ added brightness parameter to pale transfer
 
 # Enchantment Module
 
-fixed shift description markers also showing when no enchantments
+fixed shift description markers also showing when no enchantments are applied
+added configuration to disable enchantment colors
+added configuration to disable enchantment descriptions
 
 # Publish Module
 
-fixed webhook automation not working due to missing `,`.
+fixed webhook automation not working due to missing `,`
+added `Java 21` as version information to file upload
 fixed curseforge publish returning a floating point ID instead of an integer ID
 changed format of dependency object to match overall JSON format
+changed Curseforge Webhook link pointing to file instead of download

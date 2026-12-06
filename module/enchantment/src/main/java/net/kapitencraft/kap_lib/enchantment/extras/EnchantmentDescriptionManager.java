@@ -36,7 +36,8 @@ public class EnchantmentDescriptionManager {
             APPLICABLE_FONT_LOCATION = LibConstants.res("enchantment_applicable");
 
     public static void addTooltip(Consumer<Component> tooltips, Holder<Enchantment> holder) {
-        if (Screen.hasShiftDown()) addTooltipForEnchant(tooltips, holder);
+        if (Screen.hasShiftDown() && EnchantmentModuleClientConfig.showEnchantmentDescriptions())
+            addTooltipForEnchant(tooltips, holder);
     }
 
     public static void addTooltipForEnchant(Consumer<Component> tooltipSink, Holder<Enchantment> enchantment) {

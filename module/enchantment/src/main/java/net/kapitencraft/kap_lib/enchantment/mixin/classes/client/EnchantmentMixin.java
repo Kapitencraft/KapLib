@@ -18,7 +18,7 @@ public class EnchantmentMixin {
 
     @WrapOperation(method = "getFullname", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/ComponentUtils;mergeStyles(Lnet/minecraft/network/chat/MutableComponent;Lnet/minecraft/network/chat/Style;)Lnet/minecraft/network/chat/MutableComponent;"))
     private static MutableComponent overrideStyle(MutableComponent component, Style style, Operation<MutableComponent> original, @Local(argsOnly = true) Holder<Enchantment> enchantment, @Local(argsOnly = true) int level) {
-        component = original.call(component, MiscHelper.nonNullOr(EnchantmentColorManager.getStyle(enchantment, level), Style.EMPTY.withColor(ChatFormatting.GRAY)));
+        component = original.call(component, EnchantmentColorManager.getStyle(enchantment, level));
         return component;
     }
 }

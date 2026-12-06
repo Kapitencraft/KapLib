@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.core.collection.DoubleMap;
 import net.kapitencraft.kap_lib.core.helpers.IOHelper;
+import net.kapitencraft.kap_lib.enchantment.config.EnchantmentModuleClientConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Holder;
@@ -98,15 +99,20 @@ public class EnchantmentColorManager {
     }
 
     private Style getStyleForInstance(Holder<Enchantment> enchantment, int level) {
-        Style style = this.cache.get(enchantment, level);
-        if (style != null) return style;
+        if (EnchantmentModuleClientConfig.showEnchantmentColor()) {
+            Style style = this.cache.get(enchantment, level);
+            if (style != null) return style;
 
-        for (EnchantmentColor color : colors) {
-            style = color.getStyleForEnchantment(enchantment, level);
-            if (style != null) break;
+            for (EnchantmentColor color : colors) {
+                style = color.getStyleForEnchantment(enchantment, level);
+                if (style != null) break;
+            }
+            if (style != null) {
+                this.cache.put(enchantment, level, style);
+                return style;
+            }
         }
-        this.cache.put(enchantment, level, style);
-        return style;
+        return Style.EMPTY.withColor(ChatFormatting.GRAY);
     }
 
     @ApiStatus.Internal

@@ -165,7 +165,7 @@ public class AutoPublisher {
             contentBuilder.append("""
                     ,{
                                         "name": "%s Curseforge",
-                                        "value": "https://www.curseforge.com/minecraft/mc_mods/%s/download/%s"
+                                        "value": "https://www.curseforge.com/minecraft/mc_mods/%s/files/%s"
                                     }""".formatted(
                     webhookInfo.curseforgeEmoji(),
                     config.curseforgeId(), info.curseforgeVersionId

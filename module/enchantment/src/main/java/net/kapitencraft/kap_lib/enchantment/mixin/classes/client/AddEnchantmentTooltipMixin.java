@@ -3,6 +3,7 @@ package net.kapitencraft.kap_lib.enchantment.mixin.classes.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.kapitencraft.kap_lib.enchantment.config.EnchantmentModuleClientConfig;
 import net.kapitencraft.kap_lib.enchantment.extras.EnchantmentDescriptionManager;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.commands.Commands;
@@ -25,7 +26,7 @@ public abstract class AddEnchantmentTooltipMixin {
 
     @Inject(method = "addToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item$TooltipContext;registries()Lnet/minecraft/core/HolderLookup$Provider;"))
     private void addShiftNotice(Item.TooltipContext context, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag, CallbackInfo ci) {
-        if (!((ItemEnchantments) (Object) this).isEmpty() && !Screen.hasShiftDown()) {
+        if (!((ItemEnchantments) (Object) this).isEmpty() && EnchantmentModuleClientConfig.showEnchantmentDescriptions() && !Screen.hasShiftDown()) {
             tooltipAdder.accept(Component.translatable("ench_desc.shift"));
         }
     }

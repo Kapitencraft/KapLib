@@ -1,16 +1,15 @@
 package net.kapitencraft.kap_lib.enchantment.event.handler;
 
 import net.kapitencraft.kap_lib.core.helpers.IOHelper;
+import net.kapitencraft.kap_lib.core.helpers.MiscHelper;
 import net.kapitencraft.kap_lib.core.tags.ExtraTags;
 import net.kapitencraft.kap_lib.enchantment.EnchantmentEffectRegistries;
 import net.kapitencraft.kap_lib.enchantment.EnchantmentModule;
+import net.kapitencraft.kap_lib.enchantment.ExtraEnchantmentEffectComponents;
 import net.kapitencraft.kap_lib.enchantment.abstracts.EnchantmentBlockBreakEffect;
 import net.kapitencraft.kap_lib.enchantment.abstracts.EnchantmentBowEffect;
 import net.kapitencraft.kap_lib.enchantment.abstracts.EnchantmentCountEffect;
-import net.kapitencraft.kap_lib.enchantment.client.enchantment_color.ConfigureEnchantmentColorsCommand;
 import net.kapitencraft.kap_lib.enchantment.extras.EnchantmentDescriptionManager;
-import net.kapitencraft.kap_lib.core.helpers.MiscHelper;
-import net.kapitencraft.kap_lib.enchantment.ExtraEnchantmentEffectComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -35,7 +34,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
@@ -71,7 +69,8 @@ public class EnchantmentEvents {
                     LootParams params = builder.create(EnchantmentBlockBreakEffect.PARAM_SET);
                     LootContext context = new LootContext.Builder(params).create(Optional.empty());
                     for (ConditionalEffect<EnchantmentBlockBreakEffect> effect : holder.value().getEffects(ExtraEnchantmentEffectComponents.BLOCK_BREAK.get())) {
-                        if (effect.matches(context)) mutableBoolean.setValue(effect.effect().onBreak(state, event.getPos(), level, i) || mutableBoolean.booleanValue());
+                        if (effect.matches(context))
+                            mutableBoolean.setValue(effect.effect().onBreak(state, event.getPos(), level, i) || mutableBoolean.booleanValue());
                     }
                 });
             }
@@ -119,7 +118,9 @@ public class EnchantmentEvents {
     public static void shieldBlockEnchantments(LivingShieldBlockEvent event) {
         LivingEntity attacked = event.getEntity();
         @Nullable LivingEntity attacker = MiscHelper.getAttacker(event.getDamageSource());
-        if (attacker == null) { return; }
+        if (attacker == null) {
+            return;
+        }
         ItemStack stack = attacker.getUseItem();
         EnchantedItemInUse shield = new EnchantedItemInUse(stack, attacked.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, attacked);
         if (attacker.level() instanceof ServerLevel serverLevel) {
