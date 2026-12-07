@@ -22,8 +22,5 @@ added configuration to disable enchantment descriptions
 
 # Publish Module
 
-fixed webhook automation not working due to missing `,`
-added `Java 21` as version information to file upload
-fixed curseforge publish returning a floating point ID instead of an integer ID
-changed format of dependency object to match overall JSON format
-changed Curseforge Webhook link pointing to file instead of download
+fixed changelog in webhook showing `\n` at the end
+fixed dependencies not accounting for slug requirement in API
