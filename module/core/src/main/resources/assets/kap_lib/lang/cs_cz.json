@@ -1,0 +1,20 @@
+{
+  "alignment.x.top": "Vlevo",
+  "alignment.x.middle": "Uprostřed",
+  "alignment.x.bottom": "Vpravo",
+  "alignment.y.top": "Nahoře",
+  "alignment.y.middle": "Uprostřed",
+  "alignment.y.bottom": "Dole",
+
+  "command.failed.console": "Tento příkaz nelze provézt z konzole",
+
+  "component_chain.or": " nebo ",
+  "component_chain.and": " a ",
+
+  "number_value": "Hodnota: %1$s",
+
+  "style.bold": "Tučné",
+  "style.underlined": "Podtržené",
+
+  "tooltip.can_hit_enderman": "Zasahuje endermana"
+}

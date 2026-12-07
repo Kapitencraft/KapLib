@@ -1,6 +1,24 @@
+# Attribute Module
+
+fixed Multi-Jump missing translation due to typo
+added Czech translation
+
+# Cooldown Module
+
+added Czech translation
+
 # Core Module
 
+added Czech translation
 fixed startup crash related to missing classes
+
+# Enchantment Module
+
+added Czech translation
+
+# Mob-Effect Module
+
+added Czech translation
 
 # Publish Module
 

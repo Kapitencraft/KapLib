@@ -53,7 +53,7 @@ public interface ExtraAttributes {
      */
     Holder<Attribute> TRUE_DEFENCE = register0Max("true_defence", 0, null);
     /**
-     * double jump. lets you jump in the air
+     * multi jump. lets you jump in the air
      */
     Holder<Attribute> MULTI_JUMP = register("multi_jump", 0, 0, 20, null);
     /**

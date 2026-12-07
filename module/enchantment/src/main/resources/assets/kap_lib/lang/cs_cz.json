@@ -1,0 +1,35 @@
+{
+  "cec.enable_level": "Predikát levelu",
+  "cec.max_level": "max",
+  "cec.min_level": "min",
+  "cec.relative": "relativní",
+  "cec.select_color": "Vybrat barvu",
+  "cec.select_enchantment": "Vybrat očarování",
+  "cec.select_level_bound.min": "Vybrat minimální level",
+  "cec.select_level_bound.max": "Vybrat maximální level",
+  "cec.select_group": "Vybrat skupinu",
+
+  "cec.style.bold": "Tučné",
+  "cec.style.underlined": "Podtržené",
+  "cec.style.italic": "Kurzíva",
+  "cec.style.color": "Barva",
+
+  "cec.title": "Konfigurovat barvy očarování",
+
+  "command.cec.reset": "Úspěšně resetovány barvy očarování",
+  "command.cec.reload": "Úspěšně načteny barvy očarování",
+
+  "desc.missing": "Popis nenalezen :C",
+
+  "enchantment_colors.curse": "Kletba",
+  "enchantment_colors.max_level": "Maximální level",
+  "enchantment_colors.over_level": "Přes level",
+  "enchantment_colors.ultimate": "Ultimátní",
+  "enchantment_colors.by_id": "Barva očarování %1$s",
+
+  "enchantment_group.normal": "Normální",
+  "enchantment_group.curse": "Kletba",
+  "enchantment_group.ultimate": "Ultimátní",
+
+  "ench_desc.shift": "zmáčkni [Shift] pro popisy očarování"
+}
