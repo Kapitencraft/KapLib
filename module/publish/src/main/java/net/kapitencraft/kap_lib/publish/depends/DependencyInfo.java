@@ -7,7 +7,7 @@ import net.kapitencraft.kap_lib.publish.ModrinthPublish;
 import java.io.IOException;
 import java.lang.reflect.Type;
 
-public record DependencyInfo(String modrinthId, String curseforgeId, String versionName, DependencyType type,
+public record DependencyInfo(String modrinthId, String curseforgeId, String curseforgeSlug, String versionName, DependencyType type,
                              int ordinal) {
 
     public JsonObject toModrinthDependency(String gameVersion) throws IOException {
@@ -20,7 +20,10 @@ public record DependencyInfo(String modrinthId, String curseforgeId, String vers
 
     public JsonObject toCurseforgeDependency() {
         JsonObject object = new JsonObject();
-        object.addProperty("slug", curseforgeId);
+        object.addProperty("slug", curseforgeSlug);
+        if (curseforgeId != null) {
+            object.addProperty("projectId", curseforgeId);
+        }
         object.addProperty("type", this.type.curseforgeId());
         return object;
     }
@@ -33,10 +36,11 @@ public record DependencyInfo(String modrinthId, String curseforgeId, String vers
             JsonObject object = jsonElement.getAsJsonObject();
             String modrinthId = GsonHelper.getOptionalAsString(object, "modrinthId");
             String curseforgeId = GsonHelper.getOptionalAsString(object, "curseforgeId");
+            String curseforgeSlug = GsonHelper.getOptionalAsString(object, "curseforgeSlug");
             String versionName = GsonHelper.getAsString(object, "versionName");
             DependencyType depType = jsonDeserializationContext.deserialize(object.get("type"), DependencyType.class);
             int ordinal = GsonHelper.getOptionalAsInt(object, "ordinal", 0);
-            return new DependencyInfo(modrinthId, curseforgeId, versionName, depType, ordinal);
+            return new DependencyInfo(modrinthId, curseforgeId, curseforgeSlug, versionName, depType, ordinal);
         }
     }
 }

@@ -130,7 +130,7 @@ public class CurseforgePublish {
                 """.formatted(boundary, file.getName());
     }
 
-    private static void addDependencies(DependencyInfo[] dependencies, Map<String, Object> data) throws IOException {
+    private static void addDependencies(DependencyInfo[] dependencies, Map<String, Object> data) {
         if (dependencies == null || dependencies.length < 1)
             return; //no need to add all this information if there's no dependency to add
         Map<String, Object> map = new HashMap<>();

@@ -130,7 +130,7 @@ public class AutoPublisher {
                 webhookInfo.pingRoleId(),
                 config.modInfo().name(), config.modInfo().version(),
                 //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
-                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\\\n") + "\\\\n",
+                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\\\n") + "\\n",
                 webhookInfo.color()
         ));
 
