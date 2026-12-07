@@ -1,17 +1,10 @@
 package net.kapitencraft.kap_lib.core.patch;
 
-import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.core.helpers.IOHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTagVisitor;
 import net.minecraft.nbt.Tag;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.HashMap;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Stream;
 
 public interface CompoundTagPatch {
 
@@ -25,22 +18,24 @@ public interface CompoundTagPatch {
 
     /**
      * increase the given tag's float element found under name
+     *
      * @return the new set value
      */
     default float increaseFloatTagValue(String name, float f) {
         CompoundTag tag = (CompoundTag) this;
-        float value = tag.getFloat(name)+f;
+        float value = tag.getFloat(name) + f;
         tag.putFloat(name, value);
         return value;
     }
 
     /**
      * increases the given tag element
+     *
      * @see IOHelper#increaseFloatTagValue(CompoundTag, String, float)
      */
     default int increaseIntegerTagValue(String name, int i) {
         CompoundTag tag = (CompoundTag) this;
-        int value = tag.getInt(name)+i;
+        int value = tag.getInt(name) + i;
         tag.putInt(name, value);
         return value;
     }

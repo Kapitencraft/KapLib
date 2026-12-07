@@ -19,10 +19,14 @@
     "CarvedPumpkinMixin",
     "ClientboundAddEntityPacketMixin",
     "ClientboundSetEntityMotionPacketMixin",
+    "CommandSourceStackMixin",
+    "CompoundTagMixin",
     "EntityMixin",
     "LevelMixin",
     "LivingEntityMixin",
-    "ServerPlayerMixin"
+    "PlayerMixin",
+    "ServerPlayerMixin",
+    "Vec3Mixin"
   ],
   "injectors": {
     "defaultRequire": 1
