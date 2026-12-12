@@ -1,26 +1,4 @@
-# Attribute Module
-
-fixed Multi-Jump missing translation due to typo
-added Czech translation
-
-# Cooldown Module
-
-added Czech translation
-
-# Core Module
-
-added Czech translation
-fixed startup crash related to missing classes
-
-# Enchantment Module
-
-added Czech translation
-
-# Mob-Effect Module
-
-added Czech translation
-
 # Publish Module
 
-fixed changelog in webhook showing `\n` at the end
-fixed dependencies not accounting for slug requirement in API
+added publish/webhookLayout.json file to provide the layout for the webhook automation
+removed dcWebhook element in publish config in favour of new layout system

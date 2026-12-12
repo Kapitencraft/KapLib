@@ -7,6 +7,7 @@ import net.kapitencraft.kap_lib.publish.changelog.Changelog;
 import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
 import net.kapitencraft.kap_lib.publish.depends.DependencyType;
 import net.kapitencraft.kap_lib.publish.info.*;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 import java.io.*;
@@ -15,10 +16,16 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class AutoPublisher {
+    static final Pattern WEBHOOK_LAYOUT_PROPERTIES_FINDER = Pattern.compile("\\{([a-zA-Z0-9]+)}");
+
     static final Gson GSON = new GsonBuilder()
             .registerTypeAdapter(Config.class, new Config.Deserializer())
             .registerTypeAdapter(ModInfo.class, new ModInfo.Deserializer())
@@ -28,7 +35,6 @@ public class AutoPublisher {
             .registerTypeAdapter(DependencyType.class, new DependencyType.Deserializer())
             .registerTypeAdapter(AssetsInfo.class, new AssetsInfo.Deserializer())
             .registerTypeAdapter(ArtifactInfo.class, new ArtifactInfo.Deserializer())
-            .registerTypeAdapter(DCWebhookInfo.class, new DCWebhookInfo.Deserializer())
             .create();
     static final Logger LOGGER = LogUtils.getLogger();
 
@@ -106,7 +112,7 @@ public class AutoPublisher {
         }
     }
 
-    private static void sendMessageToWebhook(HttpClient client, ResultInfo info, Config config) {
+    private static void sendMessageToWebhook(HttpClient client, ResultInfo info, Config config) throws IOException {
         String dcWebhook = System.getProperty("dcWebhook");
         if (dcWebhook == null)
             return; //only send webhook when it is configured
@@ -114,70 +120,9 @@ public class AutoPublisher {
                 .uri(URI.create(dcWebhook));
         builder.header("Content-Type", "application/json;");
 
-        DCWebhookInfo webhookInfo = config.webhookInfo();
+        String content = String.join("\n", Files.readAllLines(Path.of(config.assetsInfo().webhookLayoutPath())));
 
-        StringBuilder contentBuilder = new StringBuilder();
-        contentBuilder.append("""
-                {
-                    "content": "<@&%s> a new version got published!",
-                    "embeds": [
-                        {
-                            "title": "%s version %s released!",
-                            "description": "**Changelog**\\n%s",
-                            "color": %s,
-                            "fields": [
-                """.formatted(
-                webhookInfo.pingRoleId(),
-                config.modInfo().name(), config.modInfo().version(),
-                //necessary to escape line feed to ensure the Json parser doesn't have a mental breakdown
-                AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\\\n") + "\\n",
-                webhookInfo.color()
-        ));
-
-        contentBuilder.append("""
-                {
-                    "name": "Game Version",
-                    "value": "%s",
-                    "inline": true
-                },
-                """.formatted(config.mcVersion()));
-        contentBuilder.append("""
-                {
-                    "name": "Loader",
-                    "value": "%s Neoforge",
-                    "inline": true
-                },
-                """.formatted(config.webhookInfo().loaderEmoji()));
-
-        if (info.modrinthVersionId != null) {
-            contentBuilder.append("""
-                                    {
-                                        "name": "%s Modrinth",
-                                        "value": "https://www.modrinth.com/mod/%s/version/%s"
-                                    }
-                    """.formatted(
-                    webhookInfo.modrinthEmoji(),
-                    config.modrinthId(),
-                    config.modInfo().artifactVersion()
-            ));
-        }
-        if (info.curseforgeVersionId != null) {
-            contentBuilder.append("""
-                    ,{
-                                        "name": "%s Curseforge",
-                                        "value": "https://www.curseforge.com/minecraft/mc_mods/%s/files/%s"
-                                    }""".formatted(
-                    webhookInfo.curseforgeEmoji(),
-                    config.curseforgeId(), info.curseforgeVersionId
-            ));
-        }
-
-        contentBuilder.append("""
-                ]}],
-                "allowed_mentions": {
-                    "roles": ["%s"]
-                }}
-                """.formatted(webhookInfo.pingRoleId()));
+        StringBuilder contentBuilder = getWebhookContent(info, config, content);
 
         try {
             HttpResponse<String> response = client.send(builder.POST(HttpRequest.BodyPublishers.ofString(contentBuilder.toString())).build(), HttpResponse.BodyHandlers.ofString());
@@ -191,6 +136,35 @@ public class AutoPublisher {
         } catch (InterruptedException e) {
             LOGGER.error("unable to send webhook due to interruption: {}", e.getMessage());
         }
+    }
+
+    private static @NotNull StringBuilder getWebhookContent(ResultInfo info, Config config, String content) {
+        Map<String, String> properties = Map.of(
+                "modName", config.modInfo().name(),
+                "modVersion", config.modInfo().version(),
+                "changelog", AutoPublisher.getChangelog().replaceAll("<br>|\n", "\\\\n") + "\\n",
+                "mcVersion", config.mcVersion(),
+                "modrinthId", config.modrinthId(),
+                "modrinthVersionId", config.modInfo().artifactVersion(),
+                "curseforgeId", config.curseforgeId(),
+                "curseforgeVersionId", info.curseforgeVersionId
+        );
+
+        Matcher m = WEBHOOK_LAYOUT_PROPERTIES_FINDER.matcher(content);
+        StringBuilder contentBuilder = new StringBuilder();
+
+        int j = 0;
+        for (; m.find(j); j = m.end()) {
+            contentBuilder.append(content, j, m.end());
+            String propertyValue = properties.get(m.group(1));
+            if (propertyValue != null) {
+                contentBuilder.append(propertyValue);
+            } else {
+                throw new IllegalArgumentException("unknown webhook property: '" + m.group(1) + "'");
+            }
+        }
+        contentBuilder.append(content, j, content.length());
+        return contentBuilder;
     }
 
     static class ResultInfo {
