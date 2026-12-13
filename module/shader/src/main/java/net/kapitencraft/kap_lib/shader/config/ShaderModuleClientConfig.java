@@ -1,7 +1,7 @@
 package net.kapitencraft.kap_lib.shader.config;
 
-import net.kapitencraft.kap_lib.shader.chroma.ChromaOrigin;
-import net.kapitencraft.kap_lib.shader.chroma.ChromaType;
+import net.kapitencraft.kap_lib.core.client.chroma.ChromaOrigin;
+import net.kapitencraft.kap_lib.core.client.chroma.ChromaType;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ShaderModuleClientConfig {

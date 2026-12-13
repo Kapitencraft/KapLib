@@ -590,4 +590,8 @@ public interface MathHelper {
         int zOffset = random % 3 - 1;
         return pivot.offset(xOffset, 0, zOffset);
     }
+
+    static float pseudoRandomFromSeed(float seed) {
+        return Mth.frac(Mth.sin(seed));
+    }
 }

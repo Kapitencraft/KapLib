@@ -8,8 +8,8 @@ import net.kapitencraft.kap_lib.component.font.effect.EffectSettings;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffect;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffects;
 import net.kapitencraft.kap_lib.shader.ShaderRenderTypes;
-import net.kapitencraft.kap_lib.shader.chroma.ChromaOrigin;
-import net.kapitencraft.kap_lib.shader.chroma.ChromaType;
+import net.kapitencraft.kap_lib.core.client.chroma.ChromaOrigin;
+import net.kapitencraft.kap_lib.core.client.chroma.ChromaType;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -20,7 +20,7 @@ public class RainbowEffect extends GlyphEffect<RainbowEffect.RainbowEffectInstan
     @Override
     public void apply(EffectSettings settings, RainbowEffectInstance instance) {
         if (!settings.isShadow)
-            settings.renderType = ShaderRenderTypes.chromatic(settings.texture, instance.speed, instance.type, instance.spacing, instance.origin);
+            settings.renderType = ShaderRenderTypes.chromatic(settings.getTexture(), instance.speed, instance.type, instance.spacing, instance.origin);
     }
 
     @Override
@@ -30,7 +30,7 @@ public class RainbowEffect extends GlyphEffect<RainbowEffect.RainbowEffectInstan
 
         return new RainbowEffectInstance(
                 origin != null ? ChromaOrigin.CODEC.byName(origin, ChromaOrigin.BOTTOM_RIGHT) : ChromaOrigin.BOTTOM_RIGHT,
-                params.getFloatParam(2f, "spacing", "sg"),
+                1 / params.getFloatParam(2f, "spacing", "sg"),
                 params.getFloatParam(4, "speed", "sd"),
                 type != null ? ChromaType.CODEC.byName(type, ChromaType.LINEAR) : ChromaType.LINEAR
         );

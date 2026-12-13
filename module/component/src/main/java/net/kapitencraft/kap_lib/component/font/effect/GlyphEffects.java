@@ -2,6 +2,7 @@ package net.kapitencraft.kap_lib.component.font.effect;
 
 import com.mojang.serialization.Codec;
 import net.kapitencraft.kap_lib.component.ComponentRegistries;
+import net.kapitencraft.kap_lib.component.font.effect.effects.GlitchEffect;
 import net.kapitencraft.kap_lib.component.font.effect.effects.RainbowEffect;
 import net.kapitencraft.kap_lib.component.font.effect.effects.ShakeEffect;
 import net.kapitencraft.kap_lib.component.font.effect.effects.WaveEffect;
@@ -20,6 +21,7 @@ public interface GlyphEffects {
     Supplier<RainbowEffect> RAINBOW = register("rainbow", RainbowEffect::new);
     Supplier<WaveEffect> WAVE = register("wave", WaveEffect::new);
     Supplier<ShakeEffect> SHAKE = register("shake", ShakeEffect::new);
+    Supplier<GlitchEffect> GLITCH = register("glitch", GlitchEffect::new);
 
     private static <T extends GlyphEffect<?>> Supplier<T> register(String name, Supplier<T> provider) {
         return REGISTRY.register(name, provider);

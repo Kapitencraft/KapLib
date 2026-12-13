@@ -17,12 +17,13 @@ import org.jetbrains.annotations.NotNull;
 public class ShakeEffect extends GlyphEffect<ShakeEffect.ShakeEffectInstance> {
     @Override
     public void apply(EffectSettings settings, ShakeEffectInstance instance) {
-        settings.x += Mth.sin(Util.getMillis() * instance.scale + settings.index) * instance.amplitude;
+        settings.x += Mth.sin(Util.getMillis() * instance.scale + settings.index * instance.offset) * instance.amplitude;
     }
 
     @Override
     public ShakeEffectInstance createInstance(ParamStorage params) {
         return new ShakeEffectInstance(
+                params.getFloatParam(1, "offset", "o"),
                 params.getFloatParam(.01f, "scale", "s"),
                 params.getFloatParam(2, "amplitude", "a")
         );
@@ -33,8 +34,9 @@ public class ShakeEffect extends GlyphEffect<ShakeEffect.ShakeEffectInstance> {
         return ShakeEffectInstance.CODEC;
     }
 
-    public record ShakeEffectInstance(float scale, float amplitude) implements EffectInstance {
+    public record ShakeEffectInstance(float offset, float scale, float amplitude) implements EffectInstance {
         private static final MapCodec<ShakeEffectInstance> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.FLOAT.optionalFieldOf("offset", 1f).forGetter(ShakeEffectInstance::offset),
                 Codec.FLOAT.optionalFieldOf("scale", .01f).forGetter(ShakeEffectInstance::scale),
                 Codec.FLOAT.optionalFieldOf("amplitude", 2f).forGetter(ShakeEffectInstance::amplitude)
         ).apply(i, ShakeEffectInstance::new));

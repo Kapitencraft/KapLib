@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffects;
 import net.kapitencraft.kap_lib.component.player_head.PlayerHeadAllocator;
+import net.kapitencraft.kap_lib.core.helpers.TextHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -49,7 +50,7 @@ public class ComponentClientTestCommand {
     }
 
     private static int testFormattedGlyph(CommandContext<CommandSourceStack> context) {
-        context.getSource().sendSystemMessage(Component.translatable("glyph.test1"));
+        TextHelper.getDescriptionList("glyph.test", s -> s).forEach(context.getSource()::sendSystemMessage);
         return 1;
     }
 }

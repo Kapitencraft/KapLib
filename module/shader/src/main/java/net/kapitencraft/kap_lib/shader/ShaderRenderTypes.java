@@ -2,8 +2,8 @@ package net.kapitencraft.kap_lib.shader;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.kapitencraft.kap_lib.shader.chroma.ChromaOrigin;
-import net.kapitencraft.kap_lib.shader.chroma.ChromaType;
+import net.kapitencraft.kap_lib.core.client.chroma.ChromaOrigin;
+import net.kapitencraft.kap_lib.core.client.chroma.ChromaType;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 

@@ -3,15 +3,14 @@ package net.kapitencraft.kap_lib.component.mixin.classes.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.kapitencraft.kap_lib.component.font.effect.EffectSettings;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffect;
-import net.kapitencraft.kap_lib.component.font.effect.GlyphEffects;
-import net.kapitencraft.kap_lib.shader.ShaderRenderTypes;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Style;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
@@ -27,7 +26,11 @@ public abstract class StringRenderOutputMixin {
 
     @Shadow
     @Final
-    private MultiBufferSource bufferSource;
+    MultiBufferSource bufferSource;
+
+    @Shadow
+    @Final
+    private Font.DisplayMode mode;
 
     @WrapOperation(method = "accept", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;renderChar(Lnet/minecraft/client/gui/font/glyphs/BakedGlyph;ZZFFFLorg/joml/Matrix4f;Lcom/mojang/blaze3d/vertex/VertexConsumer;FFFFI)V"))
     private void injectEffects(Font instance, BakedGlyph glyph, boolean bold, boolean italic,
@@ -35,18 +38,22 @@ public abstract class StringRenderOutputMixin {
                                VertexConsumer buffer, float red, float green, float blue,
                                float alpha, int packedLight, Operation<Void> original,
                                @Local(argsOnly = true) Style style,
-                               @Local(argsOnly = true, ordinal = 0) int index
+                               @Local(argsOnly = true, ordinal = 0) int index,
+                               @Local FontSet fontSet,
+                               @Local GlyphInfo glyphInfo
     ) {
         if (style.hasEffects()) {
             EffectSettings settings = new EffectSettings();
             settings.r = red;
             settings.g = green;
             settings.b = blue;
+            settings.a = alpha;
             settings.x = x;
             settings.y = y;
             settings.isShadow = dropShadow;
             settings.index = index;
-            settings.texture = glyph.getTextureLocation();
+            settings.glyph = glyph;
+            settings.setFontInfo(fontSet, this.mode, glyphInfo);
 
             for (GlyphEffect.EffectInstance effectInstance : style.getEffects())
                 effectInstance.apply(settings);
@@ -56,6 +63,8 @@ public abstract class StringRenderOutputMixin {
             red = settings.r;
             green = settings.g;
             blue = settings.b;
+            alpha = settings.a;
+            glyph = settings.glyph;
 
             if (settings.renderType != null) {
                 buffer = bufferSource.getBuffer(settings.renderType);

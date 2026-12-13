@@ -43,7 +43,8 @@ public class TranslatableContentsMixin {
         Matcher matcher = ComponentModule.EFFECT_MARKER_PATTERN.matcher(text);
         int i = 0;
         for (; matcher.find(i); i = matcher.end() + 1) {
-            sink.add(FormattedText.of(text.substring(i, matcher.start()), style));
+            if (i < matcher.start()) //there's text to consume
+                sink.add(FormattedText.of(text.substring(i, matcher.start()), style));
             String key = matcher.group("key");
             GlyphEffect<?> effect = ComponentRegistries.GLYPH_EFFECTS.get(ResourceLocation.parse(key));
             if (effect == null) {
@@ -52,7 +53,7 @@ public class TranslatableContentsMixin {
             } else {
                 String args = matcher.group("args");
                 Map<String, String> params = new HashMap<>();
-                if (args != null) {
+                if (args != null && !args.isEmpty()) {
                     String[] split = args.split("[ =]");
                     for (int j = 1; j < split.length; j += 2) {
                         if (params.put(split[j], split[j + 1]) != null) {
@@ -63,6 +64,7 @@ public class TranslatableContentsMixin {
                 readFormat(matcher.group("text"), style.addEffect(effect.createInstance(new ParamStorage(params))), sink);
             }
         }
-        sink.add(FormattedText.of(text.substring(i), style));
+        if (i < text.length())
+            sink.add(FormattedText.of(text.substring(i), style));
     }
 }

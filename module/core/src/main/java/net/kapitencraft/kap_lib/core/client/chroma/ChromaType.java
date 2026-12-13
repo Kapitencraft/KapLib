@@ -1,4 +1,4 @@
-package net.kapitencraft.kap_lib.shader.chroma;
+package net.kapitencraft.kap_lib.core.client.chroma;
 
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
@@ -7,18 +7,18 @@ import org.jetbrains.annotations.NotNull;
  * the type how chroma should be rendered
  */
 public enum ChromaType implements StringRepresentable, IShaderConfig {
-    LINEAR("linear", 1),
-    CIRCLE("circle", 0),
-    RECTANGLE("rectangle", 2);
+    CIRCLE("circle"),
+    LINEAR("linear"),
+    RECTANGLE("rectangle"),
+    HORIZONTAL_LINE("h_line"),
+    VERTICAL_LINE("v_line");
 
     public static final EnumCodec<ChromaType> CODEC = StringRepresentable.fromEnum(ChromaType::values);
 
     private final String name;
-    private final int byteId;
 
-    ChromaType(String name, int byteId) {
+    ChromaType(String name) {
         this.name = name;
-        this.byteId = byteId;
     }
 
     @Override
@@ -28,6 +28,6 @@ public enum ChromaType implements StringRepresentable, IShaderConfig {
 
     @Override
     public int getConfigId() {
-        return byteId;
+        return ordinal();
     }
 }

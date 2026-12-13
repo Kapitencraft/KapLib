@@ -6,11 +6,15 @@ float chromaPos(float chromaType, vec2 stage, float spacing) {
     int type = int(chromaType);
     float l;
     if (type == 0) {
-        l = length(stage);
+        l = length(stage); //circle
     } else if (type == 1) {
-        l = (stage.x + stage.y);
-    } else {
-        l = max(stage.x, stage.y);
+        l = (stage.x + stage.y); //linear
+    } else if (type == 2) {
+        l = max(stage.x, stage.y); //rectangle
+    } else if (type == 3) {
+        l = stage.y; //horizontal-line
+    } else if (type == 4) {
+        l = stage.x;
     }
     l *= DEFAULT_COLOR_WIDTH * spacing;
     return l;

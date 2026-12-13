@@ -1,4 +1,4 @@
-package net.kapitencraft.kap_lib.shader.chroma;
+package net.kapitencraft.kap_lib.core.client.chroma;
 
 import net.minecraft.util.StringRepresentable;
 

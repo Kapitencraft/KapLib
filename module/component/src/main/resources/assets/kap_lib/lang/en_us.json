@@ -1,4 +1,14 @@
 {
-  "glyph.test": "<kap_lib:shake a=6><kap_lib:wave s=.2>SHAKE</kap_lib:wave></kap_lib:shake>",
-  "glyph.test1": "<kap_lib:rainbow o=top_right sd=2 sg=2>RAINBOW</kap_lib:rainbow>"
+  "glyph.test.desc": "<kap_lib:shake a=6><kap_lib:wave s=.2>wave and shake effect</kap_lib:wave></kap_lib:shake>",
+  "glyph.test.desc.1": "<kap_lib:shake a=6>shake effect</kap_lib:shake>",
+  "glyph.test.desc.2": "<kap_lib:shake o=0><kap_lib:rainbow>synchronous</kap_lib:rainbow> shake</kap_lib:shake>",
+  "glyph.test.desc.3": "<kap_lib:wave s=.2>wave effect</kap_lib:wave>",
+  "glyph.test.desc.4": "<kap_lib:rainbow o=top_right sd=2 sg=2>RAINBOW</kap_lib:rainbow>",
+  "glyph.test.desc.5": "<kap_lib:rainbow sg=10>rainbow but stretched</kap_lib:rainbow>",
+  "glyph.test.desc.6": "<kap_lib:rainbow type=circle>rainbow but circular</kap_lib:rainbow>",
+  "glyph.test.desc.7": "<kap_lib:rainbow type=h_line>horizontal line rainbow</kap_lib:rainbow>",
+  "glyph.test.desc.8": "<kap_lib:glitch c=0.9 d=0.1>high chance but short duration glitch</kap_lib:glitch>",
+  "glyph.test.desc.9": "<kap_lib:glitch c=0.1 d=2>a long but very unlikely glitch effect</kap_lib:glitch>",
+  "glyph.test.desc.10": "<kap_lib:shake>shake with some <kap_lib:glitch c=0.2 d=1>occasional glitching</kap_lib:glitch></kap_lib:shake>",
+  "glyph.test.desc.11": "<kap_lib:shake>shake and some <kap_lib:wave>motion sickness</kap_lib:wave></kap_lib:shake>"
 }

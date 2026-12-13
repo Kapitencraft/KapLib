@@ -17,12 +17,15 @@ import org.jetbrains.annotations.NotNull;
 public class WaveEffect extends GlyphEffect<WaveEffect.WaveEffectInstance> {
     @Override
     public void apply(EffectSettings settings, WaveEffectInstance instance) {
-        settings.y += Mth.sin((Util.getMillis() + settings.index * 90) * instance.scale) * instance.amplitude;
+        settings.y += Mth.sin(Util.getMillis() * 0.05f * instance.scale +
+                settings.index * instance.offset
+        ) * instance.amplitude;
     }
 
     @Override
     public WaveEffectInstance createInstance(ParamStorage params) {
         return new WaveEffectInstance(
+                params.getFloatParam(1f, "offset", "o"),
                 params.getFloatParam(.01f, "scale", "s"),
                 params.getFloatParam(2, "amplitude", "a")
         );
@@ -33,8 +36,9 @@ public class WaveEffect extends GlyphEffect<WaveEffect.WaveEffectInstance> {
         return WaveEffectInstance.CODEC;
     }
 
-    public record WaveEffectInstance(float scale, float amplitude) implements EffectInstance {
+    public record WaveEffectInstance(float offset, float scale, float amplitude) implements EffectInstance {
         private static final MapCodec<WaveEffectInstance> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                        Codec.FLOAT.optionalFieldOf("offset", 1f).forGetter(WaveEffectInstance::offset),
                         Codec.FLOAT.optionalFieldOf("spacing", .01f).forGetter(WaveEffectInstance::scale),
                         Codec.FLOAT.optionalFieldOf("amplitude", 2f).forGetter(WaveEffectInstance::amplitude)
                 ).apply(i, WaveEffectInstance::new)

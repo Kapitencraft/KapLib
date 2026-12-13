@@ -1,4 +1,18 @@
-# Publish Module
+### Component Module
+changed EffectSettings to have a `getTexture()` method instead of a texture field to more clearly indicate that the texture itself, unlike the renderType, isn't consumed
+added direct access to the rendered glyph in the EffectSettings to allow direct change
+added new GlitchEffect which converts parts of the affected string into obfuscated glyphs
+fixed transparency from glyph effects not being applied
+fixed GlyphEffects not appearing when not in first position
 
-added publish/webhookLayout.json file to provide the layout for the webhook automation
-removed dcWebhook element in publish config in favour of new layout system
+### Core Module
+added `MathHelper#pseudoRandomFromSeed` method to quickly generate pseudo random numbers given a numeric seed
+added ChromaType and ChromaOrigin from the Shader module to match the GLSL include shader file present in the core module
+added new `HORIZONTAL-LINE` and `VERTICAL-LINE` ChromaTypes
+
+### Publish Module
+fixed webhook showing original expansion key
+
+### Shader Module
+fixed RenderType Chroma not being affected by changes in transparency
+removed ChromaType and ChromaOrigin classes and moved them into the Core Module

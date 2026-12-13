@@ -155,7 +155,7 @@ public class AutoPublisher {
 
         int j = 0;
         for (; m.find(j); j = m.end()) {
-            contentBuilder.append(content, j, m.end());
+            contentBuilder.append(content, j, m.start());
             String propertyValue = properties.get(m.group(1));
             if (propertyValue != null) {
                 contentBuilder.append(propertyValue);

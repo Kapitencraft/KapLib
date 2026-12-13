@@ -1,7 +1,9 @@
 package net.kapitencraft.kap_lib.component.mixin.classes;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.kapitencraft.kap_lib.component.font.effect.EffectsStyle;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffect;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffects;
@@ -137,12 +139,34 @@ public abstract class StyleMixin implements EffectsStyle, MixinSelfProvider<Styl
             "withHoverEvent",
             "withObfuscated",
             "withStrikethrough",
-            "withUnderlined",
-            "applyTo"
+            "withUnderlined"
     }, at = @At(value = "NEW", target = "(Lnet/minecraft/network/chat/TextColor;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/network/chat/HoverEvent;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/network/chat/Style;"))
     private Style makeNewStyle(TextColor color, Boolean bold, Boolean italic, Boolean underlined, Boolean strikethrough, Boolean obfuscated, ClickEvent clickEvent, HoverEvent hoverEvent, String insertion, ResourceLocation font, Operation<Style> original) {
         Style style = original.call(color, bold, italic, underlined, strikethrough, obfuscated, clickEvent, hoverEvent, insertion, font);
         style.setEffects(this.effects);
         return style;
+    }
+
+    @WrapOperation(method = "applyTo", at = @At(value = "NEW", target = "(Lnet/minecraft/network/chat/TextColor;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/network/chat/HoverEvent;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/network/chat/Style;"))
+    private Style applyEffectsToStyle(TextColor color, Boolean bold, Boolean italic, Boolean underlined,
+                                      Boolean strikethrough, Boolean obfuscated, ClickEvent clickEvent,
+                                      HoverEvent hoverEvent, String insertion, ResourceLocation font,
+                                      Operation<Style> original, @Local(argsOnly = true) Style other) {
+        Style style = original.call(color, bold, italic, underlined, strikethrough, obfuscated, clickEvent, hoverEvent, insertion, font);
+        if (this.hasEffects()) {
+            style.setEffects(this.effects);
+        } else if (other.hasEffects()) {
+            style.setEffects(other.getEffects());
+        }
+        return style;
+    }
+
+    @ModifyReturnValue(method = "equals", at = @At("RETURN"))
+    private boolean checkEffectsEqual(boolean original, @Local(argsOnly = true) Object other) {
+        if (original) {
+            Style s = (Style) other;
+            return Arrays.equals(s.getEffects(), this.getEffects());
+        }
+        return false;
     }
 }
