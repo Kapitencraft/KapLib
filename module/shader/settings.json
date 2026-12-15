@@ -3,5 +3,8 @@
   "extensions": false,
   "at": true,
   "mixin": true,
-  "interfaceInjection": true
+  "interfaceInjection": true,
+  "test_deps": {
+    "sodium": "mc1.21.1-0.8.15-neoforge"
+  }
 }

@@ -127,18 +127,20 @@ subprojects { Project proj ->
         if (name == 'recipe') {
             maven { url 'https://maven.blamejared.com' }
         }
-        if (moduleData.test_deps != null) {
-            exclusiveContent {
-                forRepository {
-                    maven {
-                        name = "Modrinth"
-                        url = "https://api.modrinth.com/maven"
-                    }
-                }
-                filter {
-                    includeGroup "maven.modrinth"
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "Modrinth"
+                    url = "https://api.modrinth.com/maven"
                 }
             }
+            filter {
+                includeGroup "maven.modrinth"
+            }
+        }
+        maven {
+            name "CaffeineMC"
+            url "https://maven.caffeinemc.net/releases" // or /snapshots
         }
     }
 
@@ -164,6 +166,8 @@ subprojects { Project proj ->
             api(project(":core"))
         } else if (name == 'datagen') {
             api(project(":core"))
+        } else if (name == 'shader') {
+            compileOnly('net.caffeinemc:sodium-neoforge-mod:0.8.15+mc1.21.1')
         }
 
         if (moduleData.compat != null) {
@@ -298,7 +302,7 @@ subprojects { Project proj ->
                     // Recommended logging level for the console
                     // You can set various levels here.
                     // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-                    logLevel = org.slf4j.event.Level.WARN
+                    logLevel = org.slf4j.event.Level.DEBUG
                 }
 
                 client {
