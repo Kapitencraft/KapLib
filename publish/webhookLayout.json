@@ -3,12 +3,9 @@
   "embeds": [
     {
       "title": "{modName} version {modVersion} released!",
+      "description": "**Changelog**\n{changelog}",
       "color": 58367,
       "fields": [
-        {
-          "name": "**Changelog**",
-          "value": "{changelog}"
-        },
         {
           "name": "Game Version",
           "value": "{mcVersion}",
