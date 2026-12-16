@@ -53,7 +53,7 @@ public class AttributeModifiersBonusEffect implements BonusEffect {
         if (first.isPresent()) {
             location = first.get().id();
         } else {
-            throw new IllegalStateException("no modifier in modifier bonus!");
+            throw new IllegalStateException("no modifier in modifier bonus! Are there any typos?");
         }
     }
 

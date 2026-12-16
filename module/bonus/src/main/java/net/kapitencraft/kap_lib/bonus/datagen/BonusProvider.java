@@ -107,6 +107,7 @@ public abstract class BonusProvider extends ItemTagsProvider {
         );
     }
 
+    @SuppressWarnings("unchecked")
     private <T extends BonusEffect> JsonObject saveItem(Item item, ItemBuilder itemBuilder) {
         T bonus = (T) itemBuilder.getBonus();
         JsonObject main = new JsonObject();
@@ -154,6 +155,10 @@ public abstract class BonusProvider extends ItemTagsProvider {
 
         public SetBuilder slot(EquipmentSlot slot, Item item) {
             return this.slot(slot, setSlotBuilder -> setSlotBuilder.add(item));
+        }
+
+        public SetBuilder slot(EquipmentSlot slot, Item... items) {
+            return this.slot(slot, setSlotBuilder -> setSlotBuilder.addAll(items));
         }
 
         @SuppressWarnings("UnusedReturnValue")
