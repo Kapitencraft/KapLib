@@ -168,6 +168,12 @@ subprojects { Project proj ->
             api(project(":core"))
         } else if (name == 'shader') {
             compileOnly('net.caffeinemc:sodium-neoforge-mod:0.8.15+mc1.21.1')
+            // Compile against the exact renderer API shipped inside Sodium's NeoForge distribution.
+            def sodiumDistribution = configurations.detachedConfiguration(
+                    dependencies.create('net.caffeinemc:sodium-neoforge:0.8.15+mc1.21.1@jar'))
+            compileOnly files(provider {
+                zipTree(sodiumDistribution.singleFile).matching { include 'META-INF/jarjar/fabric-renderer-api-v1-*.jar' }.files
+            })
         }
 
         if (moduleData.compat != null) {
