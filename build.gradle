@@ -8,7 +8,7 @@ plugins {
     id 'idea'
     id 'com.vanniktech.maven.publish' version '0.33.0'
     id 'signing'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 ext.convertModuleName = { String moduleName ->
@@ -122,6 +122,10 @@ subprojects { Project proj ->
 
     sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+    configurations {
+        runtimeClasspath.extendsFrom localRuntime
+    }
+
     repositories {
         mavenCentral()
 
@@ -199,7 +203,7 @@ subprojects { Project proj ->
 
         if (moduleData.test_deps != null) {
             moduleData.test_deps.each { String key, String value ->
-                runtimeOnly("maven.modrinth:${key}:${value}")
+                localRuntime "maven.modrinth:${key}:${value}"
             }
         }
     }

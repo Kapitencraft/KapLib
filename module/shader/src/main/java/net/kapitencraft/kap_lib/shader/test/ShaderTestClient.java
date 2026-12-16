@@ -20,26 +20,26 @@ import java.util.function.Supplier;
 
 @EventBusSubscriber(modid = ShaderModule.MODULE_ID, value = Dist.CLIENT)
 public final class ShaderTestClient {
-    private static List<TestLayer> layers = List.of();
+    private static List<TestRenderType> layers = List.of();
 
     // Posted while RenderType initializes, so base layers are only looked up when drawing.
     @SubscribeEvent
     public static void layers(RegisterChunkBufferLayersEvent event) {
         layers = List.of(
-                new TestLayer("prism", RenderType::solid, false),
-                new TestLayer("ember", RenderType::cutout, false),
-                new TestLayer("jelly", RenderType::solid, false),
-                new TestLayer("rift", RenderType::solid, false),
+                new TestRenderType("prism", RenderType::solid, false),
+                new TestRenderType("ember", RenderType::cutout, false),
+                new TestRenderType("jelly", RenderType::solid, false),
+                new TestRenderType("rift", RenderType::solid, false),
                 // Last, so it blends over the opaque layers.
-                new TestLayer("aurora", RenderType::solid, true)
+                new TestRenderType("aurora", RenderType::solid, true)
         );
         layers.forEach(event::register);
     }
 
     @SubscribeEvent
     public static void namedLayers(RegisterNamedRenderTypesEvent event) {
-        for (TestLayer layer : layers) {
-            event.register(ShaderTestBlock.id(layer.id), layer, layer.translucent
+        for (TestRenderType layer : layers) {
+            event.register(ShaderTestBlocks.id(layer.id), layer, layer.translucent
                     ? RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS)
                     : RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
         }
@@ -47,19 +47,19 @@ public final class ShaderTestClient {
 
     @SubscribeEvent
     public static void shaders(RegisterShadersEvent event) throws IOException {
-        for (TestLayer layer : layers) {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), ShaderTestBlock.id(layer.id),
+        for (TestRenderType layer : layers) {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), ShaderTestBlocks.id(layer.id),
                     DefaultVertexFormat.BLOCK), loaded -> layer.shader = loaded);
         }
     }
 
-    private static final class TestLayer extends RenderType {
+    private static final class TestRenderType extends RenderType {
         private final String id;
         private final boolean translucent;
         private final Supplier<RenderType> base;
         private ShaderInstance shader;
 
-        private TestLayer(String id, Supplier<RenderType> base, boolean translucent) {
+        private TestRenderType(String id, Supplier<RenderType> base, boolean translucent) {
             super("kaplib_" + id, DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 4096, false, translucent,
                     () -> {}, () -> {});
             this.id = id;

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "test:aurora",
+  "textures": {
+    "all": "minecraft:block/lime_stained_glass"
+  }
+}
