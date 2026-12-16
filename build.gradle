@@ -25,11 +25,12 @@ base {
 }
 
 java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
     withSourcesJar()
 }
 
-List<Project> modules = subprojects.stream().filter {!it.name.startsWith('bundle') }.toList()
-List<Project> bundles = subprojects.stream().filter {it.name.startsWith('bundle') }.toList()
+List<Project> modules = subprojects.stream().filter {!it.name.startsWith('bundle-') }.toList()
+List<Project> bundles = subprojects.stream().filter {it.name.startsWith('bundle-') }.toList()
 println("Discovered ${modules.size()} modules: ${modules.name} \nand ${bundles.size()} bundles: ${bundles.name}")
 
 ext.createRequiredClasses = { Project project, String name ->
@@ -65,16 +66,15 @@ subprojects { Project proj ->
 
     group = rootProject.group
     version = rootProject.version
+    java.toolchain.languageVersion = rootProject.java.toolchain.languageVersion
 
-    if (proj.name.startsWith('bundle')) {
+    if (proj.name.startsWith('bundle-')) {
 
         base {
             archivesName = "${mod_id}-${name}"
         }
 
-        List<String> moduleData = new JsonSlurper().parse(rootProject.file("bundles/${name.substring(7)}.json"))
-
-        repositories {}
+        List<String> moduleData = new JsonSlurper().parse(proj.file("settings.json"))
 
         dependencies {
             jarJar(api(rootProject.project(':core')))
@@ -194,51 +194,7 @@ subprojects { Project proj ->
         useJUnitPlatform()
     }
 
-    mavenPublishing {
-        signAllPublications()
-        publishToMavenCentral()
-
-        coordinates(group, mod_id + "-" + name, version)
-
-        pom {
-            name = modName
-        }
-
-        pom {
-            description = "Library for (almost) any occasion"
-            url = "https://github.com/kapitencraft/kapLib"
-
-            licenses {
-                license {
-                    name = "MIT License"
-                    url = "https://opensource.org/license/mit"
-                }
-            }
-
-            developers {
-                developer {
-                    id = "kapitencraft"
-                    name = "Kapitencraft"
-                    url = "https://github.com/Kapitencraft/"
-                }
-            }
-
-            scm {
-                url = "https://github.com/Kapitencraft/kapLib/"
-                connection = "scm:git:git://github.com/Kapitencraft/kapLib.git"
-                developerConnection = "scm:git:ssh://git@github.com/Kapitencraft/kapLib.git"
-            }
-        }
-    }
-
-    if (rootProject.hasProperty("signingKey")) {
-        signing {
-            useInMemoryPgpKeys(
-                    new String(Base64.decoder.decode((String) rootProject.findProperty("signingKey"))),
-                    rootProject.findProperty("signingPassword")
-            )
-        }
-    }
+    apply from: rootProject.file('gradle/publishing.gradle')
 
     //region properties
     var metaProperties = [
@@ -351,45 +307,10 @@ subprojects { Project proj ->
     }
 }
 
-// Mojang ships Java 21 to end users in 1.21+, so your mod should target Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 
-tasks.register('ProjectPublish') {
-    dependsOn(':build', ':gitUpdate', ':autoPublish')
-}
-
-tasks.register('autoPublish', JavaExec) {
-    mustRunAfter('gitUpdate')
-
-    mainClass = 'net.kapitencraft.kap_lib.publish.AutoPublisher'
-
-    classpath = sourceSets.main.runtimeClasspath
-
-    systemProperty("dcWebhook", getProperty("dcWebhook"))
-    systemProperty('modrinthAuth', getProperty('modrinthAuth'))
-    systemProperty('curseforgeAuth', getProperty('curseforgeAuth'))
-}
-
-def gitAdd = tasks.register('gitAdd', Exec) {
-    def publishConfig = file('run/PublishCache.txt')
-
-    if (publishConfig.exists()) {
-        if (mod_version == publishConfig.text) throw new IllegalStateException("Version ID already published")
-    }
-
-    mustRunAfter('build')
-    commandLine 'git', 'add', '.'
-}
-
-tasks.register('gitUpdate', Exec) {
-    dependsOn(gitAdd)
-    mustRunAfter(gitAdd)
-
-    commandLine 'git', 'commit', '-m', "update ${mod_version}".toString()
-    ignoreExitValue = true
-}
+apply from: 'gradle/release.gradle'
 
 repositories {
     maven { url 'https://maven.blamejared.com' }
@@ -410,7 +331,7 @@ dependencies {
     runtimeOnly(project(':publish'))
 
     subprojects.forEach {
-        if (!it.name.startsWith('bundle'))
+        if (!it.name.startsWith('bundle-'))
             jarJar(api(it))
     }
 
@@ -486,45 +407,4 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
-mavenPublishing {
-    signAllPublications()
-    publishToMavenCentral()
-
-    coordinates(group, mod_id, version)
-
-    pom {
-        name = "${mod_name} Aggregate Library"
-        description = "Library for (almost) any occasion"
-        url = "https://github.com/kapitencraft/kapLib"
-
-        licenses {
-            license {
-                name = "MIT License"
-                url = "https://opensource.org/license/mit"
-            }
-        }
-
-        developers {
-            developer {
-                id = "kapitencraft"
-                name = "Kapitencraft"
-                url = "https://github.com/Kapitencraft/"
-            }
-        }
-
-        scm {
-            url = "https://github.com/Kapitencraft/kapLib/"
-            connection = "scm:git:git://github.com/Kapitencraft/kapLib.git"
-            developerConnection = "scm:git:ssh://git@github.com/Kapitencraft/kapLib.git"
-        }
-    }
-}
-
-if (hasProperty("signingKey")) {
-    signing {
-        useInMemoryPgpKeys(
-                new String(Base64.decoder.decode((String) findProperty("signingKey"))),
-                findProperty("signingPassword")
-        )
-    }
-}
+apply from: 'gradle/publishing.gradle'

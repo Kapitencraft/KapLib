@@ -9,18 +9,14 @@ pluginManagement {
     }
 }
 
-file("./module").eachFile { File it ->
-    if (it.isDirectory() && new File(it, "settings.json").exists()) {
-        String folderName = it.name
-        include(":${folderName}")
-        project(":${folderName}").projectDir = file("module/${folderName}")
+rootProject.name = "KapLib${mc_version}"
+
+['module': '', 'bundle': 'bundle-'].each { directory, prefix ->
+    file(directory).eachDir { folder ->
+        if (new File(folder, 'settings.json').isFile()) {
+            String path = ":${prefix}${folder.name}"
+            include(path)
+            project(path).projectDir = folder
+        }
     }
 }
-
-file("./bundles").eachFile { File it ->
-    String folderName = it.name.replace(".json", "")
-    include(":bundle-${folderName}")
-    project(":bundle-${folderName}").projectDir = file("bundle/${folderName}")
-}
-
-rootProject.name = "KapLib${mc_version}"
