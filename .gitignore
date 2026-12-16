@@ -24,3 +24,4 @@ run
 */.cache
 /run-server/
 /logs/
+/module/bonus/src/generated/resources/.cache/

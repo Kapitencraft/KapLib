@@ -30,6 +30,10 @@ public class LibConstants {
         return ResourceLocation.fromNamespaceAndPath(LibConstants.MOD_ID, path);
     }
 
+    public static ResourceLocation testRes(String path) {
+        return ResourceLocation.fromNamespaceAndPath("test", path);
+    }
+
     /**
      * root file for any cache data related to KapLib
      * should not be used outside the actual project

@@ -1,0 +1,21 @@
+{
+  "bonus": {
+    "type": "kap_lib:attribute_modifiers",
+    "entries": {
+      "minecraft:generic.attack_damage": [
+        {
+          "amount": 3.0,
+          "id": "test:midas_touch",
+          "operation": "add_value"
+        }
+      ]
+    }
+  },
+  "equipment_slots": [
+    "mainhand",
+    "feet",
+    "legs",
+    "chest",
+    "head"
+  ]
+}
