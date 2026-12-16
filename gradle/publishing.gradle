@@ -1,0 +1,46 @@
+def aggregate = project == rootProject
+def artifact = aggregate ? mod_id : "${mod_id}-${project.name}"
+def displayName = aggregate ? "${mod_name} Aggregate Library" : "${mod_name} ${rootProject.ext.convertModuleName(project.name)} Module"
+
+mavenPublishing {
+    signAllPublications()
+    publishToMavenCentral()
+
+    coordinates(group, artifact, version)
+
+    pom {
+        name = displayName
+        description = "Library for (almost) any occasion"
+        url = "https://github.com/kapitencraft/kapLib"
+
+        licenses {
+            license {
+                name = "MIT License"
+                url = "https://opensource.org/license/mit"
+            }
+        }
+
+        developers {
+            developer {
+                id = "kapitencraft"
+                name = "Kapitencraft"
+                url = "https://github.com/Kapitencraft/"
+            }
+        }
+
+        scm {
+            url = "https://github.com/Kapitencraft/kapLib/"
+            connection = "scm:git:git://github.com/Kapitencraft/kapLib.git"
+            developerConnection = "scm:git:ssh://git@github.com/Kapitencraft/kapLib.git"
+        }
+    }
+}
+
+if (hasProperty("signingKey")) {
+    signing {
+        useInMemoryPgpKeys(
+                new String(Base64.decoder.decode((String) findProperty("signingKey"))),
+                findProperty("signingPassword")
+        )
+    }
+}

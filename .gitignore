@@ -20,10 +20,7 @@ build
 # other
 eclipse
 run
-
 /run-data/
 */.cache
-/gradle/
 /run-server/
 /logs/
-/run-server/

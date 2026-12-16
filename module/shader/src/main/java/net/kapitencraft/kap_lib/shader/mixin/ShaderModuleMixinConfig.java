@@ -1,9 +1,7 @@
 package net.kapitencraft.kap_lib.shader.mixin;
 
-import com.mojang.logging.LogUtils;
 import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
-import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -11,7 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 public class ShaderModuleMixinConfig implements IMixinConfigPlugin {
-    Logger LOGGER = LogUtils.getLogger();
+    public static final String SUPPORTED_SODIUM = "0.8.15+mc1.21.1";
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -20,21 +18,17 @@ public class ShaderModuleMixinConfig implements IMixinConfigPlugin {
 
     @Override
     public String getRefMapperConfig() {
-        return "";
+        return null;
     }
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (LoadingModList.get().getModFileById("sodium") != null) {//sodium not installed
-            LOGGER.debug("Sodium installed. Using special chunk position uniform provider.");
-            return !"net.kapitencraft.kap_lib.shader.mixin.classes.client.AddChunkPositionUniformNoSodiumMixin".equals(
-                    mixinClassName
-            );
-        } else {
-            return !"net.kapitencraft.kap_lib.shader.mixin.classes.client.AddChunkPositionUniformWithSodiumMixin".equals(
-                    mixinClassName
-            );
-        }
+        var sodium = LoadingModList.get().getModFileById("sodium");
+        if (mixinClassName.contains(".client.vanilla.")) return sodium == null;
+        if (!mixinClassName.contains(".client.sodium.")) return true;
+        if (sodium == null) return false;
+        return sodium.getMods().stream().anyMatch(mod -> mod.getModId().equals("sodium")
+                && mod.getVersion().toString().equals(SUPPORTED_SODIUM));
     }
 
     @Override

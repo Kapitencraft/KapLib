@@ -1,4 +1,4 @@
-package net.kapitencraft.kap_lib.shader.mixin.classes.client;
+package net.kapitencraft.kap_lib.shader.mixin.classes.client.vanilla;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.shaders.Uniform;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public class AddChunkPositionUniformNoSodiumMixin {
 
-    @Inject(method = "renderSectionLayer", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexBuffer;bind()V"), require = 0)
+    @Inject(method = "renderSectionLayer", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexBuffer;bind()V"))
     private void addChunkPositionUniform(
             RenderType renderType, double x, double y, double z, Matrix4f frustrumMatrix, Matrix4f projectionMatrix, CallbackInfo ci,
             //locals
@@ -23,7 +23,7 @@ public class AddChunkPositionUniformNoSodiumMixin {
     ) {
         Uniform chunkPosition = shaderInstance.getUniform("ChunkPosition");
         if (chunkPosition != null) {
-            chunkPosition.set(pos.getX(), pos.getY(), pos.getZ());
+            chunkPosition.set((float) pos.getX(), pos.getY(), pos.getZ());
             chunkPosition.upload();
         }
     }

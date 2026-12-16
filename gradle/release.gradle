@@ -1,0 +1,34 @@
+tasks.register('ProjectPublish') {
+    dependsOn(':build', ':gitUpdate', ':autoPublish')
+}
+
+tasks.register('autoPublish', JavaExec) {
+    mustRunAfter('gitUpdate')
+
+    mainClass = 'net.kapitencraft.kap_lib.publish.AutoPublisher'
+
+    classpath = sourceSets.main.runtimeClasspath
+
+    systemProperty("dcWebhook", getProperty("dcWebhook"))
+    systemProperty('modrinthAuth', getProperty('modrinthAuth'))
+    systemProperty('curseforgeAuth', getProperty('curseforgeAuth'))
+}
+
+def gitAdd = tasks.register('gitAdd', Exec) {
+    def publishConfig = file('run/PublishCache.txt')
+
+    if (publishConfig.exists()) {
+        if (mod_version == publishConfig.text) throw new IllegalStateException("Version ID already published")
+    }
+
+    mustRunAfter('build')
+    commandLine 'git', 'add', '.'
+}
+
+tasks.register('gitUpdate', Exec) {
+    dependsOn(gitAdd)
+    mustRunAfter(gitAdd)
+
+    commandLine 'git', 'commit', '-m', "update ${mod_version}".toString()
+    ignoreExitValue = true
+}

@@ -16,6 +16,6 @@ public class RegisterChunkBufferLayersEvent extends Event implements IModBusEven
      */
     public void register(RenderType renderType) {
         if (renderType.format() != DefaultVertexFormat.BLOCK) throw new IllegalStateException("chunk layer buffers must be of format block!");
-        BlockRenderTypes.RENDER_TYPES.add(renderType);
+        if (!BlockRenderTypes.RENDER_TYPES.contains(renderType)) BlockRenderTypes.RENDER_TYPES.add(renderType);
     }
 }
