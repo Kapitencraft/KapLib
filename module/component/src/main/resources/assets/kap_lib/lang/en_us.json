@@ -10,5 +10,5 @@
   "glyph.test.desc.8": "<kap_lib:glitch c=0.9 d=0.1>high chance but short duration glitch</kap_lib:glitch>",
   "glyph.test.desc.9": "<kap_lib:glitch c=0.1 d=2>a long but very unlikely glitch effect</kap_lib:glitch>",
   "glyph.test.desc.10": "<kap_lib:shake>shake with some <kap_lib:glitch c=0.2 d=1>occasional glitching</kap_lib:glitch></kap_lib:shake>",
-  "glyph.test.desc.11": "<kap_lib:shake>shake and some <kap_lib:wave>motion sickness</kap_lib:wave></kap_lib:shake>"
+  "glyph.test.desc.11": "<kap_lib:shake>shake and some <kap_lib:wave s=.2>motion sickness</kap_lib:wave></kap_lib:shake>"
 }
