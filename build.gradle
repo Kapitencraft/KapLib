@@ -104,6 +104,7 @@ subprojects { Project proj ->
         rootProject.ext.createRequiredClasses(proj, name)
 
     jar {
+        if (proj.name == "shader") exclude("assets/kap_lib_shader_test/**")
         exclude("**/test/**") //exclude all test files to ensure they aren't accidentally loaded at production
     }
 
@@ -144,6 +145,7 @@ subprojects { Project proj ->
         }
     }
 
+    def installSodium
     dependencies {
         if (name != "core" && moduleData.type == 'mod') {
             api(project(":core"))
@@ -171,6 +173,13 @@ subprojects { Project proj ->
             // Compile against the exact renderer API shipped inside Sodium's NeoForge distribution.
             def sodiumDistribution = configurations.detachedConfiguration(
                     dependencies.create('net.caffeinemc:sodium-neoforge:0.8.15+mc1.21.1@jar'))
+            // Sodium's early services require the complete distribution in the game mods folder.
+            installSodium = proj.tasks.register('installSodiumForClient', Copy) {
+                group = 'mod development'
+                description = 'Copies the supported Sodium version into run/sodium/mods.'
+                from sodiumDistribution
+                into proj.layout.projectDirectory.dir('run/sodium/mods')
+            }
             compileOnly files(provider {
                 zipTree(sodiumDistribution.singleFile).matching { include 'META-INF/jarjar/fabric-renderer-api-v1-*.jar' }.files
             })
@@ -271,6 +280,15 @@ subprojects { Project proj ->
                     client()
 
                     programArguments.addAll '--username', 'Kapitencraft', '--uuid', '00c930fd-9d29-44ca-b614-e5ce6e8bd457'
+                }
+
+                if (proj.name == 'shader') {
+                    sodiumClient {
+                        client()
+                        gameDirectory = proj.layout.projectDirectory.dir('run/sodium')
+                        taskBefore installSodium
+                        programArguments.addAll '--username', 'Kapitencraft', '--uuid', '00c930fd-9d29-44ca-b614-e5ce6e8bd457'
+                    }
                 }
 
                 kaupenClient {
