@@ -8,6 +8,7 @@ import net.kapitencraft.kap_lib.core.io.serialization.NbtSerializer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +41,7 @@ public interface EnchantmentCountEffect {
     default float execute(Holder<Enchantment> holder, int level, EnchantedItemInUse item, LivingEntity attacker, LivingEntity attacked, float damageAmount, DamageSource source, float attackStrenghtScale) {
         CompoundTag attackerTag = IOHelper.getOrCreateCompound(attacker.getPersistentData(), "CountEnchantment");
         String mapName = this.mapName(holder);
-        HashMap<UUID, Integer> map = new HashMap<>(SERIALIZER.parse(attackerTag.contains(mapName, 10) ? attackerTag.get(mapName) : new CompoundTag()));
+        HashMap<UUID, Integer> map = new HashMap<>(IOHelper.orElse(DATA_CODEC.parse(NbtOps.INSTANCE, attackerTag.getCompound(mapName)), HashMap::new));
         map.putIfAbsent(attacked.getUUID(), 1);
         int i = map.get(attacked.getUUID());
         if (i >= this.getCountAmount(level)) {

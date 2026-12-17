@@ -2,17 +2,14 @@ package net.kapitencraft.kap_lib.core.helpers;
 
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
@@ -101,59 +98,6 @@ public interface MathHelper {
     }
 
     /**
-     * rotates the given vector around the given pivot on the x-axis
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static Vec3 rotateXAxis(@NotNull Vec3 source, Vec3 pivot, float angle) {
-        double y = (source.y - pivot.y) * Mth.cos(angle) - (source.z - pivot.z) * Mth.sin(angle) + pivot.y;
-        double z = (source.y - pivot.y) * Mth.sin(angle) + (source.z - pivot.z) * Mth.cos(angle) + pivot.z;
-        return new Vec3(source.x, y, z);
-    }
-
-    /**
-     * rotates the given vector around the given pivot on the y-axis
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static Vec3 rotateHorizontalYAxis(@NotNull Vec3 source, @NotNull Vec3 pivot, float angle) {
-        double x = (source.x - pivot.x) * Mth.cos(angle) - (source.z - pivot.z) * Mth.sin(angle) + pivot.x;
-        double z = (source.x - pivot.x) * Mth.sin(angle) + (source.z - pivot.z) * Mth.cos(angle) + pivot.z;
-        return new Vec3(x, source.y, z);
-    }
-
-    /**
-     * rotates the given vector around the given pivot on the z-axis
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static Vec3 rotateZAxis(@NotNull Vec3 source, @NotNull Vec3 pivot, float angle) {
-        double x = (source.x - pivot.x) * Mth.cos(angle) - (source.y - pivot.y) * Mth.sin(angle) + pivot.x;
-        double y = (source.x - pivot.x) * Mth.sin(angle) + (source.y - pivot.y) * Mth.cos(angle) + pivot.y;
-        return new Vec3(x, y, source.z);
-    }
-
-    /**
-     * rotates the given angle around the given axis
-     *
-     * @param source the source Vec to rotate
-     * @param pivot  the rotation pivot
-     * @param angle  the angle in degree
-     * @param axis   the axis to rotate around
-     * @return the rotated angle
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static Vec3 rotateAroundAxis(@NotNull Vec3 source, @NotNull Vec3 pivot, float angle, @NotNull Direction.Axis axis) {
-        angle *= Mth.DEG_TO_RAD;
-        return switch (axis) {
-            case X -> source.rotateXAxis(pivot, angle);
-            case Y -> source.rotateHorizontalYAxis(pivot, angle);
-            case Z -> source.rotateZAxis(pivot, angle);
-        };
-    }
-
-    /**
      * @return if the given {@code val} value is between {@code start} and {@code end}
      */
     static boolean isBetween(double val, int start, int end) {
@@ -194,37 +138,9 @@ public interface MathHelper {
         };
     }
 
-    /**
-     * @return a list of entities that surround the given source in a {@code range} radius and is an instance of {@code tClass}
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static <T extends Entity> List<T> getEntitiesAround(Class<T> tClass, Entity source, double range) {
-        return source.getEntitiesAround(tClass, range);
-    }
-
     @Contract("_, null, _ -> fail; null, _, _ -> fail")
     static void add(Supplier<Integer> getter, Consumer<Integer> setter, int change) {
         setter.accept(getter.get() + change);
-    }
-
-    /**
-     * @return a list of locations in the line of sight ot the given entity
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    @Contract("null, _, _ -> fail; _, _, _ -> new")
-    static ArrayList<Vec3> lineOfSight(Entity entity, double range, double scaling) {
-        Vec3 viewVec = entity.calculateViewVector(entity.getXRot(), entity.getYRot());
-        Vec3 viewVecWithLoc = viewVec.add(entity.getEyePosition());
-        Vec3 end = viewVec.scale(range).add(entity.getEyePosition());
-        BlockHitResult result = entity.level().clip(new ClipContext(viewVecWithLoc, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
-        Vec3 diff = result.getLocation().subtract(viewVecWithLoc);
-        ArrayList<Vec3> list = new ArrayList<>();
-        for (int i = 0; i < diff.length() / scaling; i++) {
-            list.add(clampLength(diff, i * scaling).add(entity.getEyePosition()));
-        }
-        return list;
     }
 
     /**
@@ -311,15 +227,6 @@ public interface MathHelper {
     }
 
     /**
-     * moves the given {@code source} vector towards {@code target}
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static Vec3 moveTowards(Vec3 source, Vec3 target, double range, boolean percentage) {
-        return source.moveTowards(target, range, percentage);
-    }
-
-    /**
      * picks a random element from the list
      */
     @Nullable
@@ -353,40 +260,9 @@ public interface MathHelper {
     }
 
     /**
-     * gets all entities inside the given AABB source of the given class inside the given level
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static <T extends Entity> List<T> getEntitiesAround(Class<T> tClass, Level level, AABB source, double range) {
-        return level.getEntitiesAround(tClass, source, range);
-    }
-
-    /**
-     * @return the closest entity of the given type, or null if none could be found within the given range
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static <T extends Entity> @Nullable T getClosestEntity(Class<T> tClass, Entity source, double range) {
-        return source.getClosestEntity(tClass, range);
-    }
-
-    /**
-     * @param type the type of entity to search for
-     * @param origin the entity to search from
-     * @param range the maximum distance to check in
-     * @param filter filter for which entities are eligible
-     * @return the closest entity, or null, if no eligible entity was found
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static <T extends Entity> @Nullable T getClosestEntity(Class<T> type, Entity origin, double range, Predicate<T> filter) {
-        return origin.getClosestEntity(type, range, filter);
-    }
-
-    /**
      * gets the closest living entity
      *
-     * @see MathHelper#getClosestEntity(Class, Entity, double)
+     * @see net.kapitencraft.kap_lib.core.patch.EntityPatch#getClosestEntity(Class, double)
      */
     static LivingEntity getClosestLiving(Entity source, double range) {
         return source.getClosestLiving(range);
@@ -395,7 +271,7 @@ public interface MathHelper {
     /**
      * get Living entities around the given source
      *
-     * @see MathHelper#getEntitiesAround(Class, Entity, double)
+     * @see net.kapitencraft.kap_lib.core.patch.EntityPatch#getEntitiesAround(Class, double)
      */
 
     static List<LivingEntity> getLivingAround(Entity source, double range) {
@@ -481,56 +357,9 @@ public interface MathHelper {
         return createTargetRotationFromPos(source.getEyePosition(), target.getEyePosition());
     }
 
-    /**
-     * checks whether the given source entity is behind the given target entity
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static boolean isBehind(Entity source, Entity target) {
-        return source.isBehind(target);
-    }
-
-    /**
-     * ensures the given vectors length is never below the given value
-     * @param source the vector to clamp
-     * @param minimum the maximum allowed length
-     * @return the new vec
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    @Contract("null, _ -> fail")
-    static Vec3 minimiseLength(Vec3 source, double minimum) {
-        return source.minLength(minimum);
-    }
-
-    /**
-     * ensures the given vectors length never exceeds the given value
-     * @param source the vector to clamp
-     * @param maximum the maximum allowed length
-     * @return the new vec
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    @Contract("null, _ -> fail")
-    static Vec3 maximiseLength(Vec3 source, double maximum) {
-        return source.maxLength(maximum);
-    }
-
     @Contract("null, _ -> fail")
     static Vec3 clampLength(Vec3 source, double value) {
         return source.clampLength(value);
-    }
-
-    /**
-     * @param vec3 the position to remove from
-     * @param scale the percentage to remove
-     * @return the scaled vec
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    @Contract("null, _ -> fail")
-    static Vec3 removeByScale(Vec3 vec3, double scale) {
-        return vec3.removeScaled(scale);
     }
 
     /**
@@ -556,15 +385,6 @@ public interface MathHelper {
                 randomBetween(source, min.y, max.y),
                 randomBetween(source, min.z, max.z)
         );
-    }
-
-    /**
-     * returns a random position within the given bounding box
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    static Vec3 randomIn(RandomSource source, AABB box) {
-        return box.randomIn(source);
     }
 
     /**

@@ -1,6 +1,5 @@
 package net.kapitencraft.kap_lib.overlay.box;
 
-import net.kapitencraft.kap_lib.core.helpers.ClientHelper;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.phys.Vec2;
 
@@ -66,7 +65,7 @@ public class RenderBox {
      * render this Box
      */
     public void render(GuiGraphics graphics, double mouseX, double mouseY) {
-        ClientHelper.fill(graphics, start.x, start.y, end.x, end.y, color, -1);
+        graphics.fill(start.x, start.y, end.x, end.y, color, -1);
     }
 
     public void moveX(float offset) {

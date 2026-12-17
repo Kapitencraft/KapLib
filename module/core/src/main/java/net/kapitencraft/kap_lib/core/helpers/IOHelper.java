@@ -9,7 +9,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import net.kapitencraft.kap_lib.core.collection.MapStream;
 import net.kapitencraft.kap_lib.core.io.JsonHelper;
 import net.kapitencraft.kap_lib.core.io.StringSegment;
 import net.kapitencraft.kap_lib.core.stream.Consumers;
@@ -21,12 +20,9 @@ import org.slf4j.Logger;
 import javax.annotation.Nullable;
 import java.io.*;
 import java.util.*;
-import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 public class IOHelper {
     public static final String LENGTH_ID = "Length";
@@ -159,20 +155,6 @@ public class IOHelper {
     }
 
     /**
-     * create a UUID -> Integer map compoundtag implementation
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static @NotNull CompoundTag putHashMapTag(@NotNull HashMap<UUID, Integer> hashMap) {
-        CompoundTag mapTag = new CompoundTag();
-        List<Integer> IntArray = CollectionHelper.fromAny(hashMap.values());
-        mapTag.put("Uuids", putUuidList(CollectionHelper.fromAny(hashMap.keySet())));
-        mapTag.putIntArray("Ints", IntArray);
-        mapTag.putInt(LENGTH_ID, hashMap.size());
-        return mapTag;
-    }
-
-    /**
      * merge the CompoundTag into the given entity
      */
     @SuppressWarnings("ALL")
@@ -196,26 +178,6 @@ public class IOHelper {
     }
 
     /**
-     * read a CompoundTag list from the given tag
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static Stream<CompoundTag> readCompoundList(CompoundTag tag, String name) {
-        return readList(tag, name, CompoundTag.class, Function.identity(), 10);
-    }
-
-    /**
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static <K, T extends Tag> Stream<K> readList(CompoundTag tag, String name, Class<T> tClass, Function<T, K> creator, int elementId) {
-        ListTag listTag = tag.getList(name, elementId);
-        return listTag.stream().filter(tClass::isInstance)
-                .map(tClass::cast)
-                .map(creator);
-    }
-
-    /**
      * @param s the string to convert
      * @return the parsed tag or a new one if the input was invalid
      */
@@ -226,77 +188,6 @@ public class IOHelper {
             LOGGER.warn("unable to read Tag '{}': {}", s, e.getMessage());
             return new CompoundTag();
         }
-    }
-
-    /**
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static @NotNull HashMap<UUID, Integer> getHashMapTag(@Nullable CompoundTag tag) {
-        HashMap<UUID, Integer> hashMap = new HashMap<>();
-        if (tag == null) {
-            return hashMap;
-        }
-        int[] intArray = tag.getIntArray("Ints");
-        UUID[] UuidArray = getUuidArray(tag.getCompound("Uuids"));
-        if (UuidArray != null) {
-            for (int i = 0; i < (intArray.length == UuidArray.length ? intArray.length : 0); i++) {
-                hashMap.put(UuidArray[i], intArray[i]);
-            }
-        }
-        return hashMap;
-    }
-
-    /**
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static UUID[] getUuidArray(CompoundTag arrayTag) {
-        if (!arrayTag.contains(LENGTH_ID)) {
-            LOGGER.warn("tried to load UUID Array from Tag but Tag isn`t Array Tag");
-        } else {
-            int length = arrayTag.getInt(LENGTH_ID);
-            UUID[] array = new UUID[length];
-            for (int i = 0; i < length; i++) {
-                array[i] = arrayTag.getUUID(String.valueOf(i));
-            }
-            return array;
-        }
-        return null;
-    }
-
-    /**
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static CompoundTag putUuidList(List<UUID> list) {
-        CompoundTag arrayTag = new CompoundTag();
-        for (int i = 0; i < list.size(); i++) {
-            arrayTag.putUUID(String.valueOf(i), list.get(i));
-        }
-        arrayTag.putInt(LENGTH_ID, list.size());
-        return arrayTag;
-    }
-
-    /**
-     * write a map to a list tag for data-saving
-     * @param map the map to write
-     * @param keyWriter the key writer
-     * @param valueWriter the value writer
-     * @return a list tag containing the written map
-     * @deprecated use {@link Codec}s instead
-     * @see IOHelper#readMap(ListTag, BiFunction, BiFunction) readMap
-     */
-    @Deprecated
-    public static <K, V> ListTag writeMap(Map<K, V> map, DataWriter<K> keyWriter, DataWriter<V> valueWriter) {
-        ListTag listTag = new ListTag();
-        map.forEach((k, v) -> {
-            CompoundTag tag = new CompoundTag();
-            tag.put("Key", keyWriter.createData(k));
-            tag.put("Value", valueWriter.createData(v));
-            listTag.add(tag);
-        });
-        return listTag;
     }
 
     /**
@@ -324,75 +215,6 @@ public class IOHelper {
         Tag createData(T t);
     }
 
-    /**
-     * @param tag the tag in which the map is saved
-     * @param keyExtractor the function that extracts each key out of their entry
-     * @param valueExtractor the function that extracts each value out of their entry
-     * @return a MapStream containing all extracted map entries
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static <K, V> MapStream<K, V> readMap(ListTag tag, BiFunction<CompoundTag, String, K> keyExtractor, BiFunction<CompoundTag, String, V> valueExtractor) {
-        HashMap<K, V> map = new HashMap<>();
-        tag.stream()
-                .filter(CompoundTag.class::isInstance)
-                .map(CompoundTag.class::cast)
-                .forEach(tag1 -> map.put(keyExtractor.apply(tag1, "Key"), valueExtractor.apply(tag1, "Value")));
-        return MapStream.of(map);
-    }
-
-    /**
-     * @param map the map to write
-     * @param keyMapper a function to convert each key of the map into an JsonElement
-     * @param valueMapper a function to convert each value of the map into an JsonElement
-     * @return an JsonArray containing each entry of the map
-     * @see IOHelper#readMap(JsonArray, BiFunction, BiFunction)
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static <K, V> JsonArray writeMap(Map<K, V> map, Function<K, JsonElement> keyMapper, Function<V, JsonElement> valueMapper) {
-        JsonArray array = new JsonArray(map.size());
-        map.forEach((k, v) -> {
-            JsonObject object = new JsonObject();
-            object.add("key", keyMapper.apply(k));
-            object.add("value", valueMapper.apply(v));
-        });
-        return array;
-    }
-
-    /**
-     * @param array the json array containing all map entries
-     * @param keyExtractor a function that extracts each map key out of the entry
-     * @param valueExtractor a function that extracts each map value out of the entry
-     * @return a MapStream containing all the entries extracted
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static <K, V> MapStream<K, V> readMap(JsonArray array, BiFunction<JsonObject, String, K> keyExtractor, BiFunction<JsonObject, String, V> valueExtractor) {
-        HashMap<K, V> map = new HashMap<>();
-        JsonHelper.castToObjects(array)
-                .forEach(object -> map.put(keyExtractor.apply(object, "key"), valueExtractor.apply(object, "value")));
-        return MapStream.of(map);
-    }
-
-    /**
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static <K, V> MapStream<K, V> readMap(JsonArray array, Function<JsonElement, K> keyMapper, Function<JsonElement, V> valueMapper) {
-        return readMap(array, (object, string) -> keyMapper.apply(object.get(string)), (object, string) -> valueMapper.apply(object.get(string)));
-    }
-
-
-    /**
-     * @deprecated use {@link Codec}s instead
-     */
-    @Deprecated
-    public static <T> ListTag writeList(List<T> list, Function<T, Tag> mapper) {
-        ListTag tag = new ListTag();
-        list.stream().map(mapper).forEach(tag::add);
-        return tag;
-    }
 
     public static class TagBuilder {
         private final CompoundTag tag = new CompoundTag();

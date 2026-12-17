@@ -1,6 +1,5 @@
 package net.kapitencraft.kap_lib.item.event.handler;
 
-import net.kapitencraft.kap_lib.core.helpers.InventoryHelper;
 import net.kapitencraft.kap_lib.core.network.S2C.DisplayTotemActivationPacket;
 import net.kapitencraft.kap_lib.item.ItemModule;
 import net.kapitencraft.kap_lib.item.combat.totem.AbstractTotemItem;
@@ -26,7 +25,7 @@ public class ItemEvents {
     public static void entityDeathEvents(LivingDeathEvent event) {
         LivingEntity toDie = event.getEntity();
         if (toDie instanceof ServerPlayer player) {
-            Collection<ItemStack> totems = InventoryHelper.getByFilter(player, stack -> stack.getItem() instanceof AbstractTotemItem);
+            Collection<ItemStack> totems = player.getInventoryItemsByFilter(stack -> stack.getItem() instanceof AbstractTotemItem);
             if (!event.isCanceled()) for (ItemStack stack : totems) {
                 AbstractTotemItem totemItem = (AbstractTotemItem) stack.getItem();
                 if (totemItem.onUse(player, event.getSource())) {

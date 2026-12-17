@@ -5,8 +5,6 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import net.kapitencraft.kap_lib.core.util.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.particle.ParticleEngine;
@@ -17,7 +15,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -105,23 +102,6 @@ public class ClientHelper {
     }
 
     /**
-     * draws the given text in the center of the given area
-     * @param graphics the GuiGraphics object
-     * @param toDraw the text
-     * @param color the color
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    public static void drawCenteredString(GuiGraphics graphics, int xStart, int yStart, int xEnd, int yEnd, Component toDraw, int color) {
-        Font font = Minecraft.getInstance().font;
-        int height = yEnd - yStart;
-        int width = xEnd - xStart;
-        int xDrawStart = xStart + width / 2;
-        int yDrawStart = yStart + height / 2 - 4;
-        graphics.drawCenteredString(font, toDraw, xDrawStart, yDrawStart, color);
-    }
-
-    /**
      * @param arrowId the id of the cursor any of {@link GLFW#GLFW_ARROW_CURSOR} to {@link GLFW#GLFW_HAND_CURSOR}
      */
     public static void changeCursorType(int arrowId) {
@@ -160,16 +140,6 @@ public class ClientHelper {
         particle.setColor(startColor.r(), startColor.g(), startColor.b());
         particle.setFadeColor(fadeColor.pack());
         engine.add(particle);
-    }
-
-    /**
-     * similar to {@link GuiGraphics#fill(int, int, int, int, int) GuiGraphics#fill}
-     * <br>but uses floats as positioning
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    public static void fill(GuiGraphics graphics, float xStart, float yStart, float xEnd, float yEnd, int color, int blitOffset) {
-        innerFill(graphics.pose().last().pose(), xStart, yStart, xEnd, yEnd, color, blitOffset);
     }
 
     @ApiStatus.Internal

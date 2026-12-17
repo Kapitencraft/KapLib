@@ -19,8 +19,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -195,37 +193,6 @@ public class TextHelper {
      */
     public static String wrapInNameMarkers(String name) {
         return "'" + name + "'";
-    }
-
-    /**
-     * sets the actionbar message
-     * @deprecated use {@link Player#displayClientMessage(Component, boolean)} instead
-     */
-    @Deprecated
-    public static void setActionbar(Player player, Component display) {
-        player.displayClientMessage(display, true);
-    }
-
-    /**
-     * sends the given Component as the title for the given player
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    public static void sendTitle(Player player, Component title) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendTitle(title);
-        }
-    }
-
-    /**
-     * sets the subtitle to the given Component on the given player
-     * @deprecated use patch method instead
-     */
-    @Deprecated
-    public static void sendSubTitle(Player player, Component subtitle) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendSubTitle(subtitle);
-        }
     }
 
     /**

@@ -1,7 +1,8 @@
 package net.kapitencraft.kap_lib.core.io;
 
 import com.google.gson.*;
-import net.kapitencraft.kap_lib.core.io.serialization.ExtraJsonSerializers;
+import com.mojang.serialization.JsonOps;
+import net.kapitencraft.kap_lib.core.helpers.IOHelper;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -16,7 +17,7 @@ public interface JsonHelper {
     }
 
     static Vec3 getAsVec3(JsonObject pObject, String id) {
-        return ExtraJsonSerializers.VEC_3.parse(pObject.get(id));
+        return pObject.has(id) ? IOHelper.orElse(Vec3.CODEC.parse(JsonOps.INSTANCE, pObject.get(id)), () -> Vec3.ZERO) : Vec3.ZERO;
     }
 
     static @Nullable Boolean getAsOptionalBool(JsonObject pObject, String name) {
