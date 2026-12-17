@@ -1,5 +1,7 @@
 package net.kapitencraft.kap_lib.shader.mixin;
 
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -36,9 +38,12 @@ public class ShaderModuleMixinConfig implements IMixinConfigPlugin {
 
     }
 
+    /**
+     * adds the mixin of the shader gallery tab on development clients
+     */
     @Override
     public List<String> getMixins() {
-        return List.of();
+        return FMLEnvironment.production || FMLEnvironment.dist != Dist.CLIENT ? List.of() : List.of("client.ShaderTabMixin");
     }
 
     @Override
