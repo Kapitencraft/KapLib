@@ -77,9 +77,9 @@ subprojects { Project proj ->
         List<String> moduleData = new JsonSlurper().parse(proj.file("settings.json"))
 
         dependencies {
-            jarJar(api(rootProject.project(':core')))
+            jarJar(api(project(':core')))
             for (final def m in moduleData) {
-                jarJar(api(rootProject.project(":${m}")))
+                jarJar(api(project(":${m}")))
             }
         }
 
@@ -130,7 +130,7 @@ subprojects { Project proj ->
         mavenCentral()
 
         if (name == 'recipe') {
-            maven { url 'https://maven.blamejared.com' }
+            maven { url = 'https://maven.blamejared.com' }
         }
         exclusiveContent {
             forRepository {
@@ -144,8 +144,8 @@ subprojects { Project proj ->
             }
         }
         maven {
-            name "CaffeineMC"
-            url "https://maven.caffeinemc.net/releases" // or /snapshots
+            name = "CaffeineMC"
+            url = "https://maven.caffeinemc.net/releases" // or /snapshots
         }
     }
 
@@ -341,7 +341,7 @@ println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty '
 apply from: 'gradle/release.gradle'
 
 repositories {
-    maven { url 'https://maven.blamejared.com' }
+    maven { url = 'https://maven.blamejared.com' }
     exclusiveContent {
         forRepository {
             maven {
@@ -360,7 +360,7 @@ dependencies {
 
     subprojects.forEach {
         if (!it.name.startsWith('bundle-'))
-            jarJar(api(it))
+            jarJar(api(project(it.path)))
     }
 
     compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -372,8 +372,8 @@ neoForge {
     version = project.neo_version
 
     parchment {
-        mappingsVersion = project.parchment_version
-        minecraftVersion = project.mc_version
+        mappingsVersion = rootProject.parchment_version
+        minecraftVersion = rootProject.mc_version
     }
 
     mods {
