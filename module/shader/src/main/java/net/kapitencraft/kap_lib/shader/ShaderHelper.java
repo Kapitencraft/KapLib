@@ -10,7 +10,6 @@ import org.jetbrains.annotations.ApiStatus;
 public class ShaderHelper {
 
     public static void updateUniforms(ShaderInstance instance) {
-        UniformsProvider.applyVectors(instance);
-        UniformsProvider.applySingletons(instance);
+        UniformsProvider.applyCameraPosition(instance);
     }
 }
