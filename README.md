@@ -30,6 +30,9 @@ On macOS or Linux, use `./gradlew`. Each project's JARs are written to its own `
 | Ember | Cutout, block atlas, vertex colour, lightmap | Filled holes, wrong texture, or no reaction to a torch |
 | Jelly | Vertex displacement | Gaps at a chunk border |
 | Rift | `CameraPosition` | Stars stick to the surface instead of sitting behind it |
+| Noise | Core `noise3d.glsl` include | Pattern breaks at a chunk border or looks blocky |
+| Noise 2D | Core `noise2d.glsl` include | Contours break between blocks on the same wall |
+| Noise Volume | Ray-marched `noise3d.glsl`, `CameraPosition` | Clouds look painted onto the surface instead of sitting inside it |
 
 The blocks live in the shader module's `test` package and `kap_lib_shader_test` assets. Both are excluded from the release mod JARs, though the sources JAR still includes them.
 
@@ -55,3 +58,33 @@ The blocks live in the shader module's `test` package and `kap_lib_shader_test` 
 The publisher implementation lives in [module/publish](module/publish/). Its [configuration template](src/main/resources/publish_config.json) references release assets in [publish/](publish/).
 
 See [project ideas](docs/ideas.md) for the backlog.
+
+## Shader gallery API
+
+In a development client, open **KapLib Shaders** and click a heading to expand or collapse it. Groups remember their state for the client session. Searching for items still includes collapsed entries.
+
+To add a group from another mod, subscribe to the mod bus. Use a stable ID in your namespace and supply your registered blocks or items.
+
+```java
+@SubscribeEvent
+public static void addGallery(RegisterShaderGalleryEvent event) {
+    event.group(ResourceLocation.fromNamespaceAndPath("example", "glass"),
+            Component.translatable("example.gallery.glass"), BLUE_GLASS.get(), RED_GLASS.get());
+}
+```
+
+Use `event.stacks(id, title, stacks)` for variants with custom components. The event runs on each tab rebuild. Registering a group displays existing items and leaves their models and render layers under your control. Production clients skip the tab and the gallery mixin.
+
+### Moving model parts
+
+For a multipart shader, assign every face of a rigid part the same model `tintindex` from 0 to 255. In your baked model wrapper, call `ShaderPartData.encode(quad, quad.getTintIndex(), material)` on faces with positions on the integer 0–16 model grid. Cache the copies for the lifetime of the baked model. This encoding consumes both UV0 components and removes vanilla tinting.
+
+```glsl
+#moj_import <kap_lib:shader_part.glsl>
+// Inside the vertex shader, before interpolation
+int part = kapPartId(UV0.y);
+vec3 local = kapPartPosition(UV0.y);
+vec3 position = Position + (movePart(local, part) - local);
+```
+
+Supply your own `movePart` function. The block mesh moves visually while collision and selection shapes remain under the block's control. The development Orrery and Resonator models demonstrate rigid rotation and independent pillar movement.

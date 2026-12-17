@@ -1,0 +1,10 @@
+{
+  "block.test.prism": "Prism • Shader Test",
+  "block.test.aurora": "Aurora • Shader Test",
+  "block.test.ember": "Ember • Shader Test",
+  "block.test.jelly": "Jelly • Shader Test",
+  "block.test.rift": "Rift • Shader Test",
+  "block.test.noise": "Noise • Shader Test",
+  "block.test.noise_2d": "Noise 2D • Shader Test",
+  "block.test.noise_volume": "Noise Volume • Shader Test"
+}
