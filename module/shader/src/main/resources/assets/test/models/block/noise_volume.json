@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "test:noise_volume",
+  "textures": {
+    "all": "minecraft:block/calcite"
+  }
+}
