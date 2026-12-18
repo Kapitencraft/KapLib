@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableList;
 import net.kapitencraft.kap_lib.multiblock.registry.MBBlocks;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfigurationBlockEntity;
 import net.kapitencraft.kap_lib.multiblock.network.C2S.SetMultiblockStructureConfigurationBlockDataPacket;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -27,6 +27,9 @@ public class MultiblockStructureConfigurationEditScreen extends Screen {
     private EditBox sizeXEdit, sizeYEdit, sizeZEdit;
     private Button saveButton;
     private Button detectButton;
+    private int left, top, sidebar, formX, formWidth, panelHeight;
+    private static final int BG = 0xFF121A24, BORDER = 0xFF354657, TEXT = 0xFFF0F5FA, MUTED = 0xFF9DAFBE, ACCENT = 0xFF56D9E7;
+
     
     public MultiblockStructureConfigurationEditScreen(MultiblockStructureConfigurationBlockEntity configuration) {
         super(Component.translatable(MBBlocks.MULTIBLOCK_STRUCTURE_CONFIG.get().getDescriptionId()));
@@ -46,74 +49,107 @@ public class MultiblockStructureConfigurationEditScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, p_99460_ -> this.onDone()).bounds(this.width / 2 - 4 - 150, 210, 150, 20).build());
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, p_99457_ -> this.onCancel()).bounds(this.width / 2 + 4, 210, 150, 20).build());
-        this.groupSelector = new ConfigureGroupsWidget(
-                this.width / 2 - 320, 40, 150, 300, Component.translatable("cmsb.groups")
-        );
+        int total = Math.min(470, this.width - 16);
+        panelHeight = Math.max(202, Math.min(232, this.height - 16));
+        left = (this.width - total) / 2;
+        top = (this.height - panelHeight) / 2;
+        sidebar = Math.min(142, total / 3);
+        formX = left + sidebar + 18;
+        formWidth = total - sidebar - 30;
+        int fieldWidth = (formWidth - 12) / 3;
+        int actionY = top + panelHeight - 48;
+        int bottomY = top + panelHeight - 24;
+        int half = (formWidth - 6) / 2;
+        this.groupSelector = new ConfigureGroupsWidget(left + 8, top + 30, sidebar - 16, panelHeight - 40, Component.translatable("cmsb.groups"));
         this.groupSelector.importFrom(this.configuration);
         this.addRenderableWidget(this.groupSelector);
-        BlockPos blockpos = this.configuration.getRelativeStructurePos();
-        this.posXEdit = new EditBox(this.font, this.width / 2 - 152, 80, 80, 20, Component.translatable("structure_block.position.x"));
-        this.posXEdit.setMaxLength(15);
-        this.posXEdit.setValue(Integer.toString(blockpos.getX()));
-        this.addRenderableWidget(this.posXEdit);
-        this.posYEdit = new EditBox(this.font, this.width / 2 - 72, 80, 80, 20, Component.translatable("structure_block.position.y"));
-        this.posYEdit.setMaxLength(15);
-        this.posYEdit.setValue(Integer.toString(blockpos.getY()));
-        this.addRenderableWidget(this.posYEdit);
-        this.posZEdit = new EditBox(this.font, this.width / 2 + 8, 80, 80, 20, Component.translatable("structure_block.position.z"));
-        this.posZEdit.setMaxLength(15);
-        this.posZEdit.setValue(Integer.toString(blockpos.getZ()));
-        this.addRenderableWidget(this.posZEdit);
-        Vec3i vec3i = this.configuration.getStructureSize();
-        this.sizeXEdit = new EditBox(this.font, this.width / 2 - 152, 120, 80, 20, Component.translatable("structure_block.size.x"));
-        this.sizeXEdit.setMaxLength(15);
-        this.sizeXEdit.setValue(Integer.toString(vec3i.getX()));
-        this.addRenderableWidget(this.sizeXEdit);
-        this.sizeYEdit = new EditBox(this.font, this.width / 2 - 72, 120, 80, 20, Component.translatable("structure_block.size.y"));
-        this.sizeYEdit.setMaxLength(15);
-        this.sizeYEdit.setValue(Integer.toString(vec3i.getY()));
-        this.addRenderableWidget(this.sizeYEdit);
-        this.sizeZEdit = new EditBox(this.font, this.width / 2 + 8, 120, 80, 20, Component.translatable("structure_block.size.z"));
-        this.sizeZEdit.setMaxLength(15);
-        this.sizeZEdit.setValue(Integer.toString(vec3i.getZ()));
-        this.addRenderableWidget(this.sizeZEdit);
-        this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 40, 300, 20, Component.translatable("structure_block.structure_name")) {
+        BlockPos pos = configuration.getRelativeStructurePos();
+        Vec3i size = configuration.getStructureSize();
+        this.posXEdit = field(formX, top + 74, fieldWidth, pos.getX(), "X");
+        this.posYEdit = field(formX + fieldWidth + 6, top + 74, fieldWidth, pos.getY(), "Y");
+        this.posZEdit = field(formX + 2 * (fieldWidth + 6), top + 74, fieldWidth, pos.getZ(), "Z");
+        this.sizeXEdit = field(formX, top + 108, fieldWidth, size.getX(), "X");
+        this.sizeYEdit = field(formX + fieldWidth + 6, top + 108, fieldWidth, size.getY(), "Y");
+        this.sizeZEdit = field(formX + 2 * (fieldWidth + 6), top + 108, fieldWidth, size.getZ(), "Z");
+        this.nameEdit = new EditBox(this.font, formX + 4, top + 40, formWidth - 8, 18, Component.translatable("structure_block.structure_name")) {
             @Override
-            public boolean charTyped(char p_99476_, int p_99477_) {
-                return MultiblockStructureConfigurationEditScreen.this.isValidCharacterForName(this.getValue(), p_99476_, this.getCursorPosition()) && super.charTyped(p_99476_, p_99477_);
+            public boolean charTyped(char c, int modifiers) {
+                return MultiblockStructureConfigurationEditScreen.this.isValidCharacterForName(getValue(), c, getCursorPosition()) && super.charTyped(c, modifiers);
             }
         };
-        this.nameEdit.setMaxLength(128);
-        this.nameEdit.setValue(this.configuration.getStructureName());
-        this.addRenderableWidget(this.nameEdit);
-
+        nameEdit.setBordered(false);
+        nameEdit.setMaxLength(128);
+        nameEdit.setValue(configuration.getStructureName());
+        addRenderableWidget(nameEdit);
         this.initialMode = configuration.getMode();
-        this.addRenderableWidget(
-                CycleButton.<MultiblockStructureConfigurationBlockEntity.Mode>builder(p_169852_ -> Component.translatable("structure_block.mode." + p_169852_.getSerializedName()))
-                        .withValues(ALL_MODES)
-                        .displayOnlyValue()
-                        .withInitialValue(this.initialMode)
-                        .create(this.width / 2 - 4 - 150, 185, 50, 20, Component.literal("MODE"), (p_169846_, mode) -> {
-                            this.configuration.setMode(mode);
-                            this.updateMode(mode);
-                        })
-        );
-        this.saveButton = this.addRenderableWidget(Button.builder(Component.translatable("structure_block.button.save"), p_280866_ -> {
-            if (this.configuration.getMode() == MultiblockStructureConfigurationBlockEntity.Mode.SAVE) {
-                this.sendToServer(MultiblockStructureConfigurationBlockEntity.UpdateType.SAVE_CONFIGURATION);
-                this.minecraft.setScreen(null);
-            }
-        }).bounds(this.width / 2 + 4 + 100, 185, 50, 20).build());
-        this.detectButton = this.addRenderableWidget(Button.builder(Component.translatable("structure_block.button.detect_size"), p_280865_ -> {
-            if (this.configuration.getMode() == MultiblockStructureConfigurationBlockEntity.Mode.SAVE) {
-                this.sendToServer(MultiblockStructureConfigurationBlockEntity.UpdateType.SCAN_AREA);
-                this.minecraft.setScreen(null);
-            }
-        }).bounds(this.width / 2 + 4 + 100, 120, 50, 20).build());
-
+        addRenderableWidget(new StyledButton(formX, actionY, half, 20, modeText(), button -> {
+            int next = (configuration.getMode().ordinal() + 1) % ALL_MODES.size();
+            configuration.setMode(ALL_MODES.get(next));
+            button.setMessage(modeText());
+            updateMode(configuration.getMode());
+        }));
+        saveButton = addRenderableWidget(new StyledButton(formX + half + 6, actionY, half, 20, Component.literal("Save structure"), button -> {
+            if (configuration.getMode() == MultiblockStructureConfigurationBlockEntity.Mode.SAVE && sendToServer(MultiblockStructureConfigurationBlockEntity.UpdateType.SAVE_CONFIGURATION)) minecraft.setScreen(null);
+        }));
+        detectButton = addRenderableWidget(new StyledButton(formX, top + 130, formWidth, 20, Component.literal("Detect dimensions"), button -> {
+            if (configuration.getMode() == MultiblockStructureConfigurationBlockEntity.Mode.SAVE && sendToServer(MultiblockStructureConfigurationBlockEntity.UpdateType.SCAN_AREA)) minecraft.setScreen(null);
+        }));
+        addRenderableWidget(new StyledButton(formX, bottomY, half, 20, CommonComponents.GUI_DONE, button -> onDone()));
+        addRenderableWidget(new StyledButton(formX + half + 6, bottomY, half, 20, CommonComponents.GUI_CANCEL, button -> onCancel()));
         this.updateMode(this.initialMode);
+    }
+
+    private Component modeText() {
+        return Component.translatable("structure_block.mode." + configuration.getMode().getSerializedName());
+    }
+
+    private EditBox field(int x, int y, int width, int value, String axis) {
+        EditBox box = new EditBox(font, x + 4, y, width - 8, 18, Component.literal(axis));
+        box.setBordered(false);
+        box.setMaxLength(15);
+        box.setValue(Integer.toString(value));
+        return addRenderableWidget(box);
+    }
+
+    private void fieldBackground(GuiGraphics g, EditBox box) {
+        if (!box.visible) return;
+        RoundedGuiRenderer.panel(g, box.getX() - 4, box.getY() - 3, box.getWidth() + 8, 20, 5, 0xFF202C39, box.isFocused() ? ACCENT : BORDER);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        RoundedGuiRenderer.shadow(g, left, top, sidebar, panelHeight, 9);
+        RoundedGuiRenderer.panel(g, left, top, sidebar, panelHeight, 9, BG, BORDER);
+        RoundedGuiRenderer.shadow(g, formX - 10, top, formWidth + 20, panelHeight, 9);
+        RoundedGuiRenderer.panel(g, formX - 10, top, formWidth + 20, panelHeight, 9, BG, BORDER);
+        g.drawString(font, "GROUPS", left + 9, top + 10, ACCENT, false);
+        g.drawString(font, "MULTIBLOCK / CONFIGURATION", formX, top + 10, ACCENT, false);
+        g.drawString(font, "Structure name", formX, top + 25, MUTED, false);
+        fieldBackground(g, nameEdit);
+        if (posXEdit.visible) {
+            g.drawString(font, "Relative position / X Y Z", formX, top + 60, MUTED, false);
+            g.drawString(font, "Structure size / X Y Z", formX, top + 94, MUTED, false);
+            for (EditBox box : new EditBox[]{posXEdit, posYEdit, posZEdit, sizeXEdit, sizeYEdit, sizeZEdit}) fieldBackground(g, box);
+        }
+        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    }
+
+    private static class StyledButton extends Button {
+        StyledButton(int x, int y, int w, int h, Component text, OnPress action) {
+            super(x, y, w, h, text, action, DEFAULT_NARRATION);
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            boolean highlighted = isHoveredOrFocused();
+            RoundedGuiRenderer.panel(g, getX(), getY(), getWidth(), getHeight(), 5, highlighted ? 0xFF203E49 : 0xFF202C39, highlighted ? ACCENT : BORDER);
+            renderScrollingString(g, net.minecraft.client.Minecraft.getInstance().font, 4, active ? TEXT : MUTED);
+        }
     }
 
     @Override

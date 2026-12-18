@@ -4,6 +4,7 @@ import net.kapitencraft.kap_lib.multiblock.registry.MBItemComponentTypes;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfigurationBlockEntity;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.item.ConfigurationTool;
 import net.minecraft.client.Minecraft;
+import net.kapitencraft.kap_lib.multiblock.structure.config.builder.item.MultiblockStructureConfiguratorItem;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,20 @@ public class ConfiguratorItemHandler {
     private static ConfigurationTool tool = ConfigurationTool.MODIFY_QUANTIFIERS;
     private static int toolIdx = 0;
     private static BlockPos selectedBP;
+
+    public static ConfigurationTool getTool() { return tool; }
+    public static boolean isConnected() { return refPoint != null; }
+    public static @Nullable BlockPos getAnchorPosition() { return refPoint == null ? null : refPoint.getBlockPos(); }
+    public static @Nullable Direction.Axis getSelectedAxis() { return refPoint == null ? null : refPoint.selectedQuantifierAxis; }
+    public static @Nullable BlockPos getSelectedBlockPosition() { return refPoint == null ? null : refPoint.selectedBP; }
+    public static boolean isHoldingConfigurator() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && player.getMainHandItem().getItem() instanceof MultiblockStructureConfiguratorItem;
+    }
+    public static boolean isMenuOpen() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.screen == null && !mc.options.hideGui && isHoldingConfigurator() && Screen.hasAltDown();
+    }
 
     public static void onKeyInput(int key) {
 
@@ -33,7 +48,7 @@ public class ConfiguratorItemHandler {
         }
     }
 
-    public void setTool(ConfigurationTool tool) {
+    public static void setTool(ConfigurationTool tool) {
         ConfiguratorItemHandler.tool = tool;
     }
 
@@ -85,12 +100,9 @@ public class ConfiguratorItemHandler {
     }
 
     public static boolean onMouseScroll(int scrollDeltaY) {
-        if (Screen.hasAltDown()) {
-            toolIdx += scrollDeltaY;
-            toolIdx %= ConfigurationTool.values().length;
-            while (toolIdx < 0)
-                toolIdx += ConfigurationTool.values().length;
-            tool = ConfigurationTool.values()[toolIdx];
+        if (!isHoldingConfigurator() || Minecraft.getInstance().screen != null || scrollDeltaY == 0) return false;
+        if (isMenuOpen()) {
+            tool = ConfigurationTool.values()[Math.floorMod(tool.ordinal() + scrollDeltaY, ConfigurationTool.values().length)];
             return true;
         }
         if (refPoint != null) {

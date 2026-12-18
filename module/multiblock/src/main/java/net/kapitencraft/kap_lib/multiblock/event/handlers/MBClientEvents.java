@@ -4,6 +4,10 @@ import net.kapitencraft.kap_lib.multiblock.registry.MBBlockEntityTypes;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfigurationBlockEntityRenderer;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.client.ConfiguratorItemHandler;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.kapitencraft.kap_lib.multiblock.structure.config.builder.client.ConfiguratorItemHud;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -12,6 +16,11 @@ import net.neoforged.neoforge.client.event.InputEvent;
 
 @EventBusSubscriber
 public class MBClientEvents {
+    @SubscribeEvent
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("kap_lib", "multiblock_configurator"), new ConfiguratorItemHud());
+    }
+
 
     @SubscribeEvent
     public static void onEntityRenderersRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

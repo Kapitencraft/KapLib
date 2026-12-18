@@ -8,5 +8,10 @@
   "cmsb.groups": "Configure Groups",
   "cmsb.add": "Add",
   "cmsb.remove": "Remove",
-  "mb.structure.configurator.description": "Connected to structure named %s at %s"
+  "mb.structure.configurator.description": "Connected to structure named %s at %s",
+  "mb.structure.configurator.tool.modify_quantifiers": "Modify Quantifiers",
+  "mb.structure.configurator.tool.modify_quantifiers.description": "Create and modify structure quantifiers.",
+  "mb.structure.configurator.tool.change_block": "Change Block",
+  "mb.structure.configurator.tool.change_block.description": "Cycle through available block states.",
+  "mb.structure.configurator.menu.header": "MULTIBLOCK / CONFIGURATOR"
 }
