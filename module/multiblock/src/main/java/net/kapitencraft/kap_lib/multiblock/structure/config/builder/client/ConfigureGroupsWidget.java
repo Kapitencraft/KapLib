@@ -33,7 +33,7 @@ public class ConfigureGroupsWidget extends ScrollableWidget {
 
     @Override
     protected void updateScroll(boolean ignoreCursor) {
-        this.scrollY = Math.max(-Math.max(0, entries.size() * 20 - (height - 24)), Math.min(0, scrollY));
+        this.scrollY = Math.clamp(scrollY, -Math.max(0, entries.size() * 20 - (height - 24)), 0);
     }
 
     @Override
@@ -66,8 +66,8 @@ public class ConfigureGroupsWidget extends ScrollableWidget {
         guiGraphics.disableScissor();
         int track = listHeight - 8;
         int content = entries.size() * 20;
-        if (content > listHeight - 2 && track > 0) {
-            int thumb = Math.min(track, Math.max(8, track * (listHeight - 2) / content));
+        if (content > listHeight - 2 && track >= 8) {
+            int thumb = Math.clamp(track * (listHeight - 2) / content, 8, track);
             int offset = Math.round(-scrollY / (content - listHeight + 2) * (track - thumb));
             RoundedGuiRenderer.fill(guiGraphics, x + width - 5, y0 + 4, 3, track, 1, 0xFF354657);
             RoundedGuiRenderer.fill(guiGraphics, x + width - 5, y0 + 4 + offset, 3, thumb, 1, 0xFF56D9E7);
