@@ -1,5 +1,7 @@
 package net.kapitencraft.kap_lib.multiblock.structure.config.builder.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.kapitencraft.kap_lib.core.client.gui.screen.RoundedGuiRenderer;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.item.ConfigurationTool;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -67,10 +69,11 @@ public class ConfiguratorItemHud implements LayeredDraw.Layer {
         int total = PANEL_HEIGHT + 5 + INFO_HEIGHT;
         float scale = Math.min(HUD_SCALE, Math.min((g.guiWidth() - 12F) / w, (g.guiHeight() - BOTTOM_OFFSET - 6F) / (total + 16F)));
         if (scale <= 0) return;
-        g.pose().pushPose();
+        PoseStack pose = g.pose();
+        pose.pushPose();
         try {
-            g.pose().translate(g.guiWidth() / 2F - w * scale / 2F, g.guiHeight() - BOTTOM_OFFSET - total * scale + (1F - openness) * 12F, 0);
-            g.pose().scale(scale, scale, 1F);
+            pose.translate(g.guiWidth() / 2F - w * scale / 2F, g.guiHeight() - BOTTOM_OFFSET - total * scale + (1F - openness) * 12F, 0);
+            pose.scale(scale, scale, 1F);
             g.drawCenteredString(font, header, w / 2, -13, MUTED);
             panel(g, 0, 0, w, PANEL_HEIGHT);
             boolean connected = ConfiguratorItemHandler.isConnected();
@@ -86,7 +89,7 @@ public class ConfiguratorItemHud implements LayeredDraw.Layer {
                 g.renderItem(tools[i].getIcon(), x + 9, y + 9);
             }
             int track = w - 28;
-            int thumb = Math.min(track, Math.max(12, track / tools.length));
+            int thumb = Math.clamp(track / tools.length, 12, track);
             int tx = 14 + Math.round((tools.length == 1 ? 0 : selection / (tools.length - 1)) * (track - thumb));
             RoundedGuiRenderer.fill(g, 14, 67, track, 4, 2, 0xFF293744);
             for (int i = 1; i < tools.length; i++) {
@@ -94,7 +97,7 @@ public class ConfiguratorItemHud implements LayeredDraw.Layer {
                 g.fill(marker, 67, marker + 1, 71, BORDER);
             }
             RoundedGuiRenderer.fill(g, tx - 1, 66, thumb + 2, 6, 3, 0x3056D9E7);
-            RoundedGuiRenderer.fill(g, tx, 67, thumb, 4, 2, ACCENT);
+            RoundedGuiRenderer.fill(g, tx, 67, thumb, 3, 2, ACCENT);
             g.drawCenteredString(font, "SCROLL TO CYCLE", w / 2, 75, MUTED);
             int y = PANEL_HEIGHT + 5;
             panel(g, 0, y, w, INFO_HEIGHT);
@@ -104,8 +107,7 @@ public class ConfiguratorItemHud implements LayeredDraw.Layer {
             g.fill(10, y + 33, w - 10, y + 34, BORDER);
             row(g, font, "Anchor", anchor, y + 40, w);
             row(g, font, label, value, y + 52, w);
-            row(g, font, "Mode", "Development", y + 64, w);
-        } finally { g.pose().popPose(); }
+        } finally { pose.popPose(); }
     }
 
     private static void panel(GuiGraphics g, int x, int y, int w, int h) {

@@ -1,4 +1,4 @@
-package net.kapitencraft.kap_lib.multiblock.structure.config.builder.client;
+package net.kapitencraft.kap_lib.core.client.gui.screen;
 
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -7,7 +7,7 @@ public final class RoundedGuiRenderer {
 
     public static void fill(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
         if (w <= 0 || h <= 0) return;
-        r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+        r = Math.clamp(r, 0, Math.min(w, h) / 2);
         for (int row = 0; row < r; row++) {
             double dy = r - row - 0.5;
             int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));

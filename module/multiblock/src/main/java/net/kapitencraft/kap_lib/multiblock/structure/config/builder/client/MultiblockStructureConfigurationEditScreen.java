@@ -1,6 +1,7 @@
 package net.kapitencraft.kap_lib.multiblock.structure.config.builder.client;
 
 import com.google.common.collect.ImmutableList;
+import net.kapitencraft.kap_lib.core.client.gui.screen.RoundedGuiRenderer;
 import net.kapitencraft.kap_lib.multiblock.registry.MBBlocks;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.MultiblockStructureConfigurationBlockEntity;
 import net.kapitencraft.kap_lib.multiblock.network.C2S.SetMultiblockStructureConfigurationBlockDataPacket;

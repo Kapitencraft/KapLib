@@ -1,5 +1,6 @@
 package net.kapitencraft.kap_lib.multiblock.structure.config.builder.client;
 
+import net.kapitencraft.kap_lib.core.client.gui.screen.RoundedGuiRenderer;
 import net.kapitencraft.kap_lib.core.client.widget.ScrollableWidget;
 import net.kapitencraft.kap_lib.core.helpers.MathHelper;
 import net.kapitencraft.kap_lib.multiblock.structure.config.MultiblockStructureConfiguration;
