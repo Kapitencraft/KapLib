@@ -1,6 +1,5 @@
 package net.kapitencraft.kap_lib.multiblock.structure.config.builder;
 
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.kapitencraft.kap_lib.core.LibConstants;
@@ -8,6 +7,7 @@ import net.kapitencraft.kap_lib.core.helpers.IOHelper;
 import net.kapitencraft.kap_lib.multiblock.network.C2S.UpdateQuantifiersPacket;
 import net.kapitencraft.kap_lib.multiblock.registry.MBBlockEntityTypes;
 import net.kapitencraft.kap_lib.multiblock.registry.MBBlocks;
+import net.kapitencraft.kap_lib.multiblock.structure.config.ConfigurationBlockInstance;
 import net.kapitencraft.kap_lib.multiblock.structure.config.MultiblockStructureConfiguration;
 import net.kapitencraft.kap_lib.multiblock.structure.config.SectionQuantifier;
 import net.kapitencraft.kap_lib.multiblock.structure.config.SpacialData;
@@ -52,9 +52,9 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
     private static final Codec<Map<String, MultiblockStructureConfiguration.BlockGroup>> GROUPS_CODEC = Codec.unboundedMap(
             Codec.STRING, MultiblockStructureConfiguration.BlockGroup.CODEC
     );
-    private static final Codec<Map<BlockPos, MultiblockStructureConfiguration.BlockInstance>> INSTANCES_CODEC = Codec.unboundedMap(
+    private static final Codec<Map<BlockPos, ConfigurationBlockInstance>> INSTANCES_CODEC = Codec.unboundedMap(
             Codec.STRING.xmap(Long::valueOf, String::valueOf).xmap(BlockPos::of, BlockPos::asLong),
-            MultiblockStructureConfiguration.BlockInstance.CODEC
+            ConfigurationBlockInstance.CODEC
     );
     private static final Codec<Map<Direction.Axis, List<SectionQuantifier>>> QUANTIFIERS_CODEC = Codec.unboundedMap(
             Direction.Axis.CODEC,
@@ -67,7 +67,7 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
     private Vec3i structureSize = Vec3i.ZERO;
     private boolean ignoreEntities = true;
     private Mode mode = Mode.SAVE;
-    private final Map<BlockPos, MultiblockStructureConfiguration.BlockInstance> instances = new HashMap<>();
+    private final Map<BlockPos, ConfigurationBlockInstance> instances = new HashMap<>();
     private final Map<String, MultiblockStructureConfiguration.BlockGroup> groups = new HashMap<>();
     private final Map<Direction.Axis, List<SectionQuantifier>> sectionQuantifiers = new EnumMap<>(Direction.Axis.class);
 
@@ -81,7 +81,7 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
         super(MBBlockEntityTypes.MULTIBLOCK_STRUCTURE_CONFIG.get(), pos, blockState);
     }
 
-    public @Nullable MultiblockStructureConfiguration.BlockInstance getInfo(BlockPos relative) {
+    public @Nullable ConfigurationBlockInstance getInfo(BlockPos relative) {
         return instances.get(relative);
     }
 
@@ -235,7 +235,7 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
         quantifiersResult.result().ifPresent(this::handleLoadQuantifiers);
         DataResult<Map<String, MultiblockStructureConfiguration.BlockGroup>> groupsResult = GROUPS_CODEC.parse(NbtOps.INSTANCE, tag.get("groups"));
         groupsResult.result().ifPresent(this.groups::putAll);
-        DataResult<Map<BlockPos, MultiblockStructureConfiguration.BlockInstance>> instancesResult = INSTANCES_CODEC.parse(NbtOps.INSTANCE, tag.get("instances"));
+        DataResult<Map<BlockPos, ConfigurationBlockInstance>> instancesResult = INSTANCES_CODEC.parse(NbtOps.INSTANCE, tag.get("instances"));
         instancesResult.result().ifPresent(this.instances::putAll);
     }
 
@@ -265,7 +265,7 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
 
     public boolean saveStructure() {
         if (this.structureName != null && this.level instanceof ServerLevel serverLevel) {
-            SpacialData<MultiblockStructureConfiguration.BlockInstance> data = createData();
+            SpacialData<ConfigurationBlockInstance> data = createData();
             Map<Direction.Axis, List<SectionQuantifier>> quantifierInstances = new EnumMap<>(Direction.Axis.class);
             MultiblockStructureConfiguration configuration = new MultiblockStructureConfiguration(this.groups, quantifierInstances, data, null); //TODO
             Path dirPath = serverLevel.getServer().getWorldPath(CONFIGURATION_STORAGE)
@@ -290,16 +290,16 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
         return false;
     }
 
-    private SpacialData<MultiblockStructureConfiguration.BlockInstance> createData() {
+    private SpacialData<ConfigurationBlockInstance> createData() {
         int[][][] data =
                 new int[this.structureSize.getX()]
                         [this.structureSize.getY()]
                         [this.structureSize.getZ()];
 
-        SpacialData<MultiblockStructureConfiguration.BlockInstance> spacialData = new SpacialData<>(
+        SpacialData<ConfigurationBlockInstance> spacialData = new SpacialData<>(
                 this.structureSize,
                 data,
-                MultiblockStructureConfiguration.BlockInstance.getEmpty()
+                ConfigurationBlockInstance.getEmpty()
         );
         BlockPos pos = this.getBlockPos().offset(this.getRelativeStructurePos());
         Vec3i size = this.structureSize;
@@ -318,7 +318,7 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
                         BlockState state = this.level.getBlockState(blockPos);
 
                         if (!state.isEmpty()) {
-                            spacialData.set(x, y, z, MultiblockStructureConfiguration.BlockInstance.forState(state));
+                            spacialData.set(x, y, z, ConfigurationBlockInstance.forState(state));
                         }
                     }
                 }
@@ -343,12 +343,12 @@ public class MultiblockStructureConfigurationBlockEntity extends BlockEntity {
     public void cycleState(BlockPos pos, Player player) {
         BlockPos structureOrigin = getStructureOrigin();
         BlockPos relative = pos.subtract(structureOrigin);
-        MultiblockStructureConfiguration.BlockInstance instance = this.instances.get(relative);
+        ConfigurationBlockInstance instance = this.instances.get(relative);
         BlockState state = this.level.getBlockState(pos);
         List<TagKey<Block>> list = state.getBlockHolder().tags().toList();
         if (instance == null) {
             player.displayClientMessage(Component.translatable("mb.structure.configurator.select_tag", list.getFirst().location().toString()), true);
-            this.instances.put(relative, MultiblockStructureConfiguration.BlockInstance.forTag(list.getFirst()));
+            this.instances.put(relative, ConfigurationBlockInstance.forTag(list.getFirst()));
         } else {
             instance = instance.cycle(state, list, this.groups.keySet().stream().toList(), player);
             if (instance.isState()) {

@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -100,8 +101,8 @@ public class MultiblockStructureMatch {
         BlockState structureState = block.defaultBlockState();
 
         BlockPos managerPos = null;
+        MultiblockStructureBE manageBE = null;
 
-        //TODO figure out why last placed block is not updated
         //update: the block is changed before the BE packet arrives.
         //update: the block change packet is cancelled due to server prediction being active
         for (int x = 0; x < this.size.getX(); x++) {
@@ -113,6 +114,7 @@ public class MultiblockStructureMatch {
                         int flags = 3; //do update and send to client
                         if (isOutline(x, y, z))
                             flags |= 16; //update neighbours only if necessary //TODO test effectiveness
+                        BlockEntity originalBE = level.getBlockEntity(sPos);
                         level.setBlock(sPos, structureState, flags);
                         MultiblockStructureBE be = (MultiblockStructureBE) level.getBlockEntity(sPos);
                         if (be == null)
@@ -121,13 +123,17 @@ public class MultiblockStructureMatch {
                             //this will be the manager location. so we can store match data (eg the origin and size)
                             managerPos = sPos;
                             be.setStructureData(this.origin, this.size);
+                            manageBE = be;
                         }
                         be.setOriginal(state);
+                        if (originalBE != null)
+                            be.importBEData(originalBE);
                         be.setManagerPos(managerPos);
                     }
                 }
             }
         }
+        manageBE.initialize(this);
     }
 
     private boolean isOutline(int x, int y, int z) {

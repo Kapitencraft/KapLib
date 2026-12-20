@@ -2,6 +2,7 @@ package net.kapitencraft.kap_lib.multiblock.structure.impl;
 
 import com.mojang.logging.LogUtils;
 import net.kapitencraft.kap_lib.core.helpers.IOHelper;
+import net.kapitencraft.kap_lib.multiblock.structure.match.MultiblockStructureMatch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
@@ -40,6 +41,20 @@ public class MultiblockStructureBE extends BlockEntity {
 
     public MultiblockStructureBE(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
+    }
+
+    /**
+     * allows this BE to export data to any original BE that was originally in this position (for example adding items to the inventory of a barrel / chest)
+     * @param target the entity to export data to
+     */
+    private void exportToBE(BlockEntity target) {
+    }
+
+    /**
+     * allows this BE to import data from any possible BE that originally was in that place (like importing items from an inventory)
+     * @param source the entity to draw data from
+     */
+    public void importBEData(BlockEntity source) {
     }
 
     @Override
@@ -102,6 +117,13 @@ public class MultiblockStructureBE extends BlockEntity {
     }
 
     /**
+     * @return whether this BE is also the manager of the structure
+     */
+    protected boolean isManagerBE() {
+        return managerPos.equals(this.worldPosition);
+    }
+
+    /**
      * used to remember the original state to be placed back when the structure is destroyed
      *
      * @param original the original state
@@ -139,15 +161,18 @@ public class MultiblockStructureBE extends BlockEntity {
      */
     @ApiStatus.Internal
     protected void destruct() {
-        this.level.setBlockAndUpdate(this.worldPosition, this.original);
         this.level.removeBlockEntity(this.worldPosition);
-        //TODO send data
+        this.level.setBlockAndUpdate(this.worldPosition, this.original);
+        BlockEntity bE = level.getBlockEntity(this.worldPosition);
+        if (bE != null) {
+            this.exportToBE(bE);
+        }
     }
 
     private boolean removing = false;
 
     public void onPartRemoved(@NotNull BlockPos removedPos) {
-        if (removing)
+        if (removing || this.level.isClientSide())
             return; //skip removing recursively
         this.removing = true;
         Vec3i origin = this.structureOrigin;
@@ -168,5 +193,13 @@ public class MultiblockStructureBE extends BlockEntity {
             }
         }
         this.removing = false;
+    }
+
+    /**
+     * called when the structure initializes after all bl
+     * @param match the match for this multiblock structure
+     */
+    public void initialize(MultiblockStructureMatch match) {
+        
     }
 }

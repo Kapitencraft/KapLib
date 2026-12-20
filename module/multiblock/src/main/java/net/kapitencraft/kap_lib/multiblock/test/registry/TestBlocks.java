@@ -2,6 +2,7 @@ package net.kapitencraft.kap_lib.multiblock.test.registry;
 
 import net.kapitencraft.kap_lib.multiblock.test.multiblock.*;
 import net.kapitencraft.kap_lib.multiblock.test.multiblock.structure.TestMultiblockStructureBlock;
+import net.kapitencraft.kap_lib.multiblock.test.multiblock.structure.VaultBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -25,6 +26,7 @@ public interface TestBlocks {
     DeferredBlock<Mp3x3BlockTest> MP_3X3_TEST = registerBlock("mp_3x3_test", Mp3x3BlockTest::new);
     DeferredBlock<Mp2CubedEntityBlockTest> MP_2_CUBED_TEST = registerBlock("mp_2_cubed_test", Mp2CubedEntityBlockTest::new);
     DeferredBlock<TestMultiblockStructureBlock> MBS_TEST = registerBlock("mbs_test", TestMultiblockStructureBlock::new);
+    DeferredBlock<Block> VAULT = registerBlock("vault", VaultBlock::new);
 
     private static <T extends Block, K extends BlockItem> DeferredBlock<T> registerBlock(String name, Function<BlockBehaviour.Properties, T> block) {
         DeferredBlock<T> toReturn = REGISTRY.registerBlock(name, block);

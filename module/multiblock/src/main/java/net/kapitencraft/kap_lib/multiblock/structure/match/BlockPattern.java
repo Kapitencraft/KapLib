@@ -1,6 +1,6 @@
 package net.kapitencraft.kap_lib.multiblock.structure.match;
 
-import net.kapitencraft.kap_lib.multiblock.structure.config.MultiblockStructureConfiguration;
+import net.kapitencraft.kap_lib.multiblock.structure.config.ConfigurationBlockInstance;
 import net.kapitencraft.kap_lib.multiblock.structure.config.SectionQuantifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +20,7 @@ public class BlockPattern {
         this.root = root;
     }
 
-    public static BlockPattern build(List<SectionQuantifier> sectionQuantifiers, Function<Integer, MultiblockStructureConfiguration.BlockInstance> blockAccessor, int size) {
+    public static BlockPattern build(List<SectionQuantifier> sectionQuantifiers, Function<Integer, ConfigurationBlockInstance> blockAccessor, int size) {
 
         int quantifierOrdinal = 0;
         Node root = null;
@@ -93,9 +93,9 @@ public class BlockPattern {
      * simple literal node
      */
     private static class LiteralNode extends Node {
-        private final MultiblockStructureConfiguration.BlockInstance blockInstance;
+        private final ConfigurationBlockInstance blockInstance;
 
-        protected LiteralNode(MultiblockStructureConfiguration.BlockInstance blockInstance) {
+        protected LiteralNode(ConfigurationBlockInstance blockInstance) {
             this.blockInstance = blockInstance;
         }
 

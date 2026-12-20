@@ -2,7 +2,7 @@ package net.kapitencraft.kap_lib.multiblock.structure.config.builder;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.kapitencraft.kap_lib.multiblock.structure.config.MultiblockStructureConfiguration;
+import net.kapitencraft.kap_lib.multiblock.structure.config.ConfigurationBlockInstance;
 import net.kapitencraft.kap_lib.multiblock.structure.config.SectionQuantifier;
 import net.kapitencraft.kap_lib.multiblock.structure.config.builder.client.ConfiguratorItemHandler;
 import net.minecraft.client.Minecraft;
@@ -64,7 +64,7 @@ public class MultiblockStructureConfigurationBlockEntityRenderer implements Bloc
 
             BlockPos relative = blockpos2.subtract(blockEntity.getBlockPos());
             BlockPos relativeStructure = blockpos2.subtract(renderOrigin);
-            MultiblockStructureConfiguration.BlockInstance instance = blockEntity.getInfo(relativeStructure);
+            ConfigurationBlockInstance instance = blockEntity.getInfo(relativeStructure);
             if (!blockstate.isAir()) {
                 if (instance != null && instance.getTag() != null) {
                     renderFloatingText(poseStack, bufferSource,
