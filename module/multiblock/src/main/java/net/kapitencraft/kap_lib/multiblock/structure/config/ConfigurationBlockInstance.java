@@ -1,5 +1,6 @@
 package net.kapitencraft.kap_lib.multiblock.structure.config;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
@@ -10,19 +11,36 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public abstract class ConfigurationBlockInstance {
     public static ConfigurationBlockInstance getEmpty() {
         return EmptyBlockInstance.INSTANCE; //must be method due to possible class loading error
     }
 
-    public static final Codec<ConfigurationBlockInstance> CODEC = Type.CODEC.dispatch(ConfigurationBlockInstance::getType, Type::getCodec);
+    public static final Codec<ConfigurationBlockInstance> CODEC = makeCodec();
+
+    /**
+     * necessary because java generics suck
+     */
+    private static Codec<ConfigurationBlockInstance> makeCodec() {
+        Codec<Either<BlockState, ConfigurationBlockInstance>> either = Codec.either(
+                BuiltInRegistries.BLOCK.byNameCodec().xmap(Block::defaultBlockState, BlockBehaviour.BlockStateBase::getBlock),
+                Type.CODEC.dispatch(ConfigurationBlockInstance::getType, Type::getCodec)
+        );
+        return either.xmap(e -> e.map(ConfigurationBlockInstance::forState, Function.identity()), ConfigurationBlockInstance::toCodecEntry);
+    }
+
+    protected Either<BlockState, ConfigurationBlockInstance> toCodecEntry() {
+        return Either.right(this);
+    }
 
     public static ConfigurationBlockInstance forState(BlockState state) {
         return new StateBlockInstance(state);
@@ -49,6 +67,8 @@ public abstract class ConfigurationBlockInstance {
     public boolean isGroup() {
         return false;
     }
+
+    public abstract boolean isValid(BlockState state);
 
     public abstract @Nullable TagKey<Block> getTag();
 
@@ -82,8 +102,6 @@ public abstract class ConfigurationBlockInstance {
 
     protected abstract Type getType();
 
-    public abstract boolean isValid(BlockState state);
-
     private static class StateBlockInstance extends ConfigurationBlockInstance {
         private static final MapCodec<StateBlockInstance> CODEC = BlockState.CODEC.xmap(StateBlockInstance::new, i -> i.state).fieldOf("state");
 
@@ -91,6 +109,14 @@ public abstract class ConfigurationBlockInstance {
 
         private StateBlockInstance(BlockState state) {
             this.state = state;
+        }
+
+        @Override
+        protected Either<BlockState, ConfigurationBlockInstance> toCodecEntry() {
+            if (state.getBlock().defaultBlockState() == state) {
+                return Either.left(state);
+            }
+            return super.toCodecEntry();
         }
 
         @Override
