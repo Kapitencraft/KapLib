@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -294,7 +295,7 @@ public class MultiblockStructurePattern {
     }
     //endregion
 
-    public Multimap<BlockState, Vec3i> buildInfo() {
+    public Multimap<Block, Vec3i> buildInfo() {
         return this.structureConfiguration.buildInfo();
     }
 

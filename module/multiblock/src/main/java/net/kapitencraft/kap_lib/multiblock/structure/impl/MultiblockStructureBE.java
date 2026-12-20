@@ -1,6 +1,7 @@
 package net.kapitencraft.kap_lib.multiblock.structure.impl;
 
 import com.mojang.logging.LogUtils;
+import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.core.helpers.IOHelper;
 import net.kapitencraft.kap_lib.multiblock.structure.match.MultiblockStructureMatch;
 import net.minecraft.core.BlockPos;
@@ -161,7 +162,8 @@ public class MultiblockStructureBE extends BlockEntity {
      */
     @ApiStatus.Internal
     protected void destruct() {
-        this.level.removeBlockEntity(this.worldPosition);
+        //this.level.removeBlockEntity(this.worldPosition);
+        this.removing = true;
         this.level.setBlockAndUpdate(this.worldPosition, this.original);
         BlockEntity bE = level.getBlockEntity(this.worldPosition);
         if (bE != null) {
@@ -171,7 +173,17 @@ public class MultiblockStructureBE extends BlockEntity {
 
     private boolean removing = false;
 
-    public void onPartRemoved(@NotNull BlockPos removedPos) {
+    public void tryRemove() {
+        if (removing)
+            return; //don't check if its removing
+        MultiblockStructureBE manager = getManager();
+        if (manager == null)
+            LibConstants.LOGGER.warn("detected removal of multiblock part without valid manager!");
+        else
+            manager.onPartRemoved(worldPosition);
+    }
+
+    private void onPartRemoved(@NotNull BlockPos removedPos) {
         if (removing || this.level.isClientSide())
             return; //skip removing recursively
         this.removing = true;

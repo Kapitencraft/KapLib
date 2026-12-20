@@ -28,11 +28,7 @@ public abstract class MultiblockStructureBlock<T extends MultiblockStructureBE> 
     protected void onRemove(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState newState, boolean movedByPiston) {
         if (!newState.is(this)) {
             T entity = (T) level.getBlockEntity(pos);
-            MultiblockStructureBE manager = entity.getManager();
-            if (manager == null)
-                LibConstants.LOGGER.warn("detected removal of multiblock part without valid manager!");
-            else
-                manager.onPartRemoved(pos);
+            entity.tryRemove();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

@@ -11,7 +11,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,15 +30,19 @@ public abstract class ConfigurationBlockInstance {
      * necessary because java generics suck
      */
     private static Codec<ConfigurationBlockInstance> makeCodec() {
-        Codec<Either<BlockState, ConfigurationBlockInstance>> either = Codec.either(
-                BuiltInRegistries.BLOCK.byNameCodec().xmap(Block::defaultBlockState, BlockBehaviour.BlockStateBase::getBlock),
+        Codec<Either<Block, ConfigurationBlockInstance>> either = Codec.either(
+                BuiltInRegistries.BLOCK.byNameCodec(),
                 Type.CODEC.dispatch(ConfigurationBlockInstance::getType, Type::getCodec)
         );
-        return either.xmap(e -> e.map(ConfigurationBlockInstance::forState, Function.identity()), ConfigurationBlockInstance::toCodecEntry);
+        return either.xmap(e -> e.map(ConfigurationBlockInstance::forBlock, Function.identity()), ConfigurationBlockInstance::toCodecEntry);
     }
 
-    protected Either<BlockState, ConfigurationBlockInstance> toCodecEntry() {
+    protected Either<Block, ConfigurationBlockInstance> toCodecEntry() {
         return Either.right(this);
+    }
+
+    public static ConfigurationBlockInstance forBlock(Block block) {
+        return new BlockBlockInstance(block);
     }
 
     public static ConfigurationBlockInstance forState(BlockState state) {
@@ -74,9 +77,10 @@ public abstract class ConfigurationBlockInstance {
 
     public abstract @Nullable String getGroupId();
 
-    public abstract List<BlockState> getValidStates();
+    public abstract List<Block> getValidBlocks();
 
     protected enum Type implements StringRepresentable {
+        BLOCK(BlockBlockInstance.CODEC),
         STATE(StateBlockInstance.CODEC),
         TAG(TagBlockInstance.CODEC),
         GROUP(GroupBlockInstance.CODEC),
@@ -102,6 +106,50 @@ public abstract class ConfigurationBlockInstance {
 
     protected abstract Type getType();
 
+    private static class BlockBlockInstance extends ConfigurationBlockInstance {
+        public static final MapCodec<BlockBlockInstance> CODEC = BuiltInRegistries.BLOCK.byNameCodec().xmap(BlockBlockInstance::new, b -> b.block).fieldOf("block");
+        private final Block block;
+
+        private BlockBlockInstance(Block block) {
+            this.block = block;
+        }
+
+        @Override
+        protected Either<Block, ConfigurationBlockInstance> toCodecEntry() {
+            return Either.left(block);
+        }
+
+        @Override
+        public @NotNull ConfigurationBlockInstance cycle(BlockState state, List<TagKey<Block>> tags, List<String> groups, Player player) {
+            return ConfigurationBlockInstance.forState(state);
+        }
+
+        @Override
+        public boolean isValid(BlockState state) {
+            return state.is(this.block);
+        }
+
+        @Override
+        public @Nullable TagKey<Block> getTag() {
+            return null;
+        }
+
+        @Override
+        public @Nullable String getGroupId() {
+            return "";
+        }
+
+        @Override
+        public List<Block> getValidBlocks() {
+            return List.of(block);
+        }
+
+        @Override
+        protected Type getType() {
+            return null;
+        }
+    }
+
     private static class StateBlockInstance extends ConfigurationBlockInstance {
         private static final MapCodec<StateBlockInstance> CODEC = BlockState.CODEC.xmap(StateBlockInstance::new, i -> i.state).fieldOf("state");
 
@@ -109,14 +157,6 @@ public abstract class ConfigurationBlockInstance {
 
         private StateBlockInstance(BlockState state) {
             this.state = state;
-        }
-
-        @Override
-        protected Either<BlockState, ConfigurationBlockInstance> toCodecEntry() {
-            if (state.getBlock().defaultBlockState() == state) {
-                return Either.left(state);
-            }
-            return super.toCodecEntry();
         }
 
         @Override
@@ -130,8 +170,8 @@ public abstract class ConfigurationBlockInstance {
         }
 
         @Override
-        public List<BlockState> getValidStates() {
-            return List.of(this.state);
+        public List<Block> getValidBlocks() {
+            return List.of(this.state.getBlock());
         }
 
         @Override
@@ -187,10 +227,10 @@ public abstract class ConfigurationBlockInstance {
         }
 
         @Override
-        public List<BlockState> getValidStates() {
-            List<BlockState> states = new ArrayList<>();
+        public List<Block> getValidBlocks() {
+            List<Block> states = new ArrayList<>();
             for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(this.tagKey)) {
-                states.add(holder.value().defaultBlockState());
+                states.add(holder.value());
             }
             return states;
         }
@@ -274,7 +314,7 @@ public abstract class ConfigurationBlockInstance {
         }
 
         @Override
-        public List<BlockState> getValidStates() {
+        public List<Block> getValidBlocks() {
             return List.of();
         }
 
@@ -314,7 +354,7 @@ public abstract class ConfigurationBlockInstance {
         }
 
         @Override
-        public List<BlockState> getValidStates() {
+        public List<Block> getValidBlocks() {
             return List.of();
         }
 

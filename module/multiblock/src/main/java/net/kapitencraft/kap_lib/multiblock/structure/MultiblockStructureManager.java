@@ -14,6 +14,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -27,7 +28,7 @@ import java.util.*;
 public class MultiblockStructureManager {
     public static final Logger LOGGER = LoggerFactory.getLogger("MultiblockStructureManager");
 
-    private Multimap<BlockState, StructurePositionEntry> entries;
+    private Multimap<Block, StructurePositionEntry> entries;
     private MultiblockStructurePatternManager patternManager;
     private final List<Pair<ResourceKey<Level>, MultiblockStructureMatch>> pendingMatches = new ArrayList<>();
 
@@ -38,10 +39,10 @@ public class MultiblockStructureManager {
     }
 
     public void rebuild(MultiblockStructurePatternManager patternManager) {
-        ImmutableMultimap.Builder<BlockState, StructurePositionEntry> builder = new ImmutableMultimap.Builder<>();
+        ImmutableMultimap.Builder<Block, StructurePositionEntry> builder = new ImmutableMultimap.Builder<>();
         Map<ResourceLocation, MultiblockStructurePattern> all = patternManager.getAll();
         all.forEach((resourceLocation, multiblockStructurePattern) -> {
-            Multimap<BlockState, Vec3i> positions = multiblockStructurePattern.buildInfo();
+            Multimap<Block, Vec3i> positions = multiblockStructurePattern.buildInfo();
             positions.forEach((blockState, vec3i) -> {
                 builder.put(blockState, new StructurePositionEntry(resourceLocation, vec3i));
             });
@@ -51,12 +52,12 @@ public class MultiblockStructureManager {
     }
 
     public void notifyChange(LevelAccessor level, BlockSnapshot pos, BlockState newState) {
-        if (entries.containsKey(newState)) {
+        if (entries.containsKey(newState.getBlock())) {
             ProfilerFiller profiler = null;
             if (level instanceof Level l) {
                 profiler = l.getProfiler();
             }
-            Collection<StructurePositionEntry> structurePositions = entries.get(newState);
+            Collection<StructurePositionEntry> structurePositions = entries.get(newState.getBlock());
             if (profiler != null) {
                 profiler.push("scanning multiblock match");
             }
@@ -84,10 +85,10 @@ public class MultiblockStructureManager {
 
     @SubscribeEvent
     private void handlePlaceStructures(ServerTickEvent.Post event) {
-        MinecraftServer server = event.getServer();
-        ProfilerFiller profiler = server.getProfiler();
         if (pendingMatches.isEmpty())
             return;
+        MinecraftServer server = event.getServer();
+        ProfilerFiller profiler = server.getProfiler();
         profiler.push("placing multiblock structure");
         for (Iterator<Pair<ResourceKey<Level>, MultiblockStructureMatch>> iterator = this.pendingMatches.iterator(); iterator.hasNext(); ) {
             Pair<ResourceKey<Level>, MultiblockStructureMatch> pendingMatch = iterator.next();

@@ -9,6 +9,7 @@ import net.kapitencraft.kap_lib.multiblock.structure.impl.MultiblockStructureBlo
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -64,16 +65,16 @@ public class MultiblockStructureConfiguration {
         return this.block;
     }
 
-    public Multimap<BlockState, Vec3i> buildInfo() {
-        Multimap<BlockState, Vec3i> multimap = HashMultimap.create();
+    public Multimap<Block, Vec3i> buildInfo() {
+        Multimap<Block, Vec3i> multimap = HashMultimap.create();
         Vec3i size = spacialData.getSize();
         for (int x = 0; x < size.getX(); x++) {
             for (int y = 0; y < size.getY(); y++) {
                 for (int z = 0; z < size.getZ(); z++) {
                     ConfigurationBlockInstance blockInstance = this.spacialData.get(x, y, z);
-                    List<BlockState> validStates = blockInstance.getValidStates();
+                    List<Block> validStates = blockInstance.getValidBlocks();
                     Vec3i offset = new Vec3i(x, y, z);
-                    for (BlockState validState : validStates) {
+                    for (Block validState : validStates) {
                         multimap.put(validState, offset);
                     }
                 }

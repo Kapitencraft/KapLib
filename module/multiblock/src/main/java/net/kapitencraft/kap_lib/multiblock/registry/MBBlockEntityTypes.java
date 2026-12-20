@@ -20,6 +20,6 @@ public interface MBBlockEntityTypes {
                             MultiblockStructureConfigurationBlockEntity::new,
                             Set.of(MBBlocks.MULTIBLOCK_STRUCTURE_CONFIG.get()),
                             Util.fetchChoiceType(References.BLOCK_ENTITY, "multiblock_structure_config")
-                            )
+                    )
             );
 }

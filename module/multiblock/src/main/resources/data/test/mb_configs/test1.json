@@ -23,24 +23,9 @@
       2
     ],
     "entries": [
-      {
-        "state": {
-          "Name": "minecraft:iron_block"
-        },
-        "type": "state"
-      },
-      {
-        "state": {
-          "Name": "minecraft:diamond_block"
-        },
-        "type": "state"
-      },
-      {
-        "state": {
-          "Name": "minecraft:redstone_block"
-        },
-        "type": "state"
-      }
+      "iron_block",
+      "diamond_block",
+      "redstone_block"
     ],
     "data": [
       [
