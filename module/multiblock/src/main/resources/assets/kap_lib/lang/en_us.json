@@ -13,11 +13,10 @@
   "mb.structure.configurator.tool.modify_quantifiers.description": "Create and modify structure quantifiers.",
   "mb.structure.configurator.tool.change_block": "Change Block",
   "mb.structure.configurator.tool.change_block.description": "Cycle through available block states.",
-  "mb.structure.configurator.menu.connected": "Connected",
   "mb.structure.configurator.menu.disconnected": "Disconnected",
   "mb.structure.configurator.menu.scroll": "Scroll",
-  "mb.structure.configurator.menu.anchor": "Anchor",
   "mb.structure.configurator.menu.axis": "Axis",
   "mb.structure.configurator.menu.block": "Block",
-  "mb.structure.configurator.menu.none": "None"
+  "mb.structure.configurator.menu.none": "None",
+  "mb.structure.configurator.menu.unnamed": "Unnamed"
 }
