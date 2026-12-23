@@ -1,0 +1,10 @@
+{
+  "minecraft:diamond_sword": [
+    {
+      "type": "kap_lib:dimension",
+      "dimensions": [
+        "minecraft:overworld"
+      ]
+    }
+  ]
+}
