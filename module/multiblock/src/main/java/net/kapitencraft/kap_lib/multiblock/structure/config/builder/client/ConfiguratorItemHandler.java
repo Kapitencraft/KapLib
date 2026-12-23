@@ -22,6 +22,7 @@ public class ConfiguratorItemHandler {
     public static ConfigurationTool getTool() { return tool; }
     public static boolean isConnected() { return refPoint != null; }
     public static @Nullable BlockPos getAnchorPosition() { return refPoint == null ? null : refPoint.getBlockPos(); }
+    public static @Nullable String getStructureName() { return refPoint == null || !refPoint.hasStructureName() ? null : refPoint.getStructureName(); }
     public static @Nullable Direction.Axis getSelectedAxis() { return refPoint == null ? null : refPoint.selectedQuantifierAxis; }
     public static @Nullable BlockPos getSelectedBlockPosition() { return refPoint == null ? null : refPoint.selectedBP; }
     public static boolean isHoldingConfigurator() {

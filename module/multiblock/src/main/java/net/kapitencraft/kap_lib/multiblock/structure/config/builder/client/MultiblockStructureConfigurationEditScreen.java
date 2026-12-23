@@ -51,7 +51,7 @@ public class MultiblockStructureConfigurationEditScreen extends Screen {
     protected void init() {
         super.init();
         int total = Math.min(470, this.width - 16);
-        panelHeight = Math.max(202, Math.min(232, this.height - 16));
+        panelHeight = Math.clamp(this.height - 16, 202, 232);
         left = (this.width - total) / 2;
         top = (this.height - panelHeight) / 2;
         sidebar = Math.min(142, total / 3);
