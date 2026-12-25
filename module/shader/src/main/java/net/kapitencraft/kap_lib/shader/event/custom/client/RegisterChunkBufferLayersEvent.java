@@ -1,7 +1,6 @@
 package net.kapitencraft.kap_lib.shader.event.custom.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import net.kapitencraft.kap_lib.shader.BlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
