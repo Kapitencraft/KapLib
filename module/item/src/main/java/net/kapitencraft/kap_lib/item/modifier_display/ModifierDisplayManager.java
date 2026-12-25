@@ -23,40 +23,6 @@ public class ModifierDisplayManager {
 
     public static void init() {
         var event = new RegisterItemModifiersDisplayExtensionsEvent(equipmentProviders, wearableProviders);
-        if (LibConstants.gameTestEnabled()) {
-            equipmentProviders.add(s -> s.is(Items.NETHERITE_SWORD) ? new EquipmentDisplayExtension() {
-                @Override
-                public ResourceLocation getModifiersLocation() {
-                    return Item.BASE_ATTACK_DAMAGE_ID;
-                }
-
-                @Override
-                public Style getStyle() {
-                    return Style.EMPTY.withColor(ChatFormatting.GOLD);
-                }
-
-                @Override
-                public Type getType() {
-                    return Type.CURLY;
-                }
-            } : null);
-            equipmentProviders.add(s -> s.is(ItemTags.SWORDS) ? new EquipmentDisplayExtension() {
-                @Override
-                public ResourceLocation getModifiersLocation() {
-                    return Item.BASE_ATTACK_DAMAGE_ID;
-                }
-
-                @Override
-                public Style getStyle() {
-                    return Style.EMPTY.withColor(ChatFormatting.AQUA);
-                }
-
-                @Override
-                public Type getType() {
-                    return Type.POINTY;
-                }
-            } : null);
-        }
         ModLoader.postEvent(event);
     }
 
