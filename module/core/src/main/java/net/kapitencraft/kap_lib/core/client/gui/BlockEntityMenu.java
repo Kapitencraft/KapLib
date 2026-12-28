@@ -19,6 +19,13 @@ public abstract class BlockEntityMenu<BE extends BlockEntity> extends AbstractCo
     public final Player player;
     protected final BE blockEntity;
 
+    /**
+     * @param menuType the type of the menu
+     * @param containerId the id of the container
+     * @param slotAmount the amount of slots in this menu, excluding the inventory slots
+     * @param inventory the inventory
+     * @param provider the original BE
+     */
     protected BlockEntityMenu(@Nullable MenuType<?> menuType, int containerId, int slotAmount, Inventory inventory, BE provider) {
         super(menuType, containerId);
         this.slotAmount = slotAmount;
