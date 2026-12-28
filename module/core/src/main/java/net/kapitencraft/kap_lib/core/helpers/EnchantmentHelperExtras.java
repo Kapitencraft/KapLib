@@ -7,6 +7,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -102,5 +103,9 @@ public class EnchantmentHelperExtras {
      */
     public static void getEnchantmentLevelAndDo(LivingEntity living, ResourceKey<Enchantment> key, Consumer<Integer> enchConsumer) {
         getEnchantmentLevelAndDo(living, living.registryAccess().holderOrThrow(key), enchConsumer);
+    }
+
+    public static int getEnchantmentLevel(ItemStack stack, Entity registryAccessor, ResourceKey<Enchantment> key) {
+        return stack.getEnchantmentLevel(registryAccessor.level().holderOrThrow(key));
     }
 }
