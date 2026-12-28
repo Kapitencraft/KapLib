@@ -2,5 +2,5 @@
   "type": "mod",
   "extensions": false,
   "at": true,
-  "dependencies": ["inventory_page"]
+  "compat": ["inventory_page"]
 }

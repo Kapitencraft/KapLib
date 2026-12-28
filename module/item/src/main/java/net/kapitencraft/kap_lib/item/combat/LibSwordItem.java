@@ -14,8 +14,8 @@ public abstract class LibSwordItem extends SwordItem {
         super(tier, properties);
     }
 
-    public LibSwordItem(Tier p_tier, Properties p_properties, Tool toolComponentData) {
-        super(p_tier, p_properties, toolComponentData);
+    public LibSwordItem(Tier tier, Properties properties, Tool toolComponentData) {
+        super(tier, properties, toolComponentData);
     }
 
     /**

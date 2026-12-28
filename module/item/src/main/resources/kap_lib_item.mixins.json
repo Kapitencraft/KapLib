@@ -12,7 +12,7 @@
     "EnderManMixin",
     "FishingHookMixin",
     "FishingRodMixin",
-    "PlayerMixin"
+    "DamageSourcesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

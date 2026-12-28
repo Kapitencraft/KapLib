@@ -1,8 +1,6 @@
-### Bonus Module
+### Item Module
 
-added new add item in bulk method to `BonusProvider.SetBuilder`s
-
-### Shader Module
-
-removed BlockRenderTypes in favour of BERs due to performance concerns
-removed BlockPosition Shader Uniform, fixing [#6](https://github.com/Kapitencraft/KapLib/issues/6)
+fixed test equipment modifier display extensions being visible outside test environment
+fixed `LibSwordItem#getDamageType` only working for players
+fixed custom sword item damage type incompatibility with Two-Handed module
+demoted the inventory page module from dependency to compatibility

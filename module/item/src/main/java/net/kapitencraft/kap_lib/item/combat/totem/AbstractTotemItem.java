@@ -9,8 +9,8 @@ import net.minecraft.world.item.Item;
  * overwrite {@link #onUse(LivingEntity, DamageSource)} to enable behaviour
  */
 public abstract class AbstractTotemItem extends Item {
-    protected AbstractTotemItem(Properties p_41383_) {
-        super(p_41383_.stacksTo(1));
+    protected AbstractTotemItem(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     /**
