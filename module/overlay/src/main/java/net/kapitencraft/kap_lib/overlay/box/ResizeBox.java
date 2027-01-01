@@ -1,15 +1,15 @@
 package net.kapitencraft.kap_lib.overlay.box;
 
-import net.kapitencraft.kap_lib.core.client.menu.MenuableScreen;
-import net.kapitencraft.kap_lib.overlay.OverlayManager;
-import net.kapitencraft.kap_lib.overlay.OverlayProperties;
-import net.kapitencraft.kap_lib.overlay.holder.Overlay;
 import net.kapitencraft.kap_lib.core.client.menu.IMenuBuilder;
+import net.kapitencraft.kap_lib.core.client.menu.MenuableScreen;
 import net.kapitencraft.kap_lib.core.client.menu.widget.Menu;
 import net.kapitencraft.kap_lib.core.client.menu.widget.drop_down.DropDownMenu;
 import net.kapitencraft.kap_lib.core.client.menu.widget.drop_down.elements.ButtonElement;
 import net.kapitencraft.kap_lib.core.client.menu.widget.drop_down.elements.EnumElement;
 import net.kapitencraft.kap_lib.core.helpers.ClientHelper;
+import net.kapitencraft.kap_lib.overlay.OverlayManager;
+import net.kapitencraft.kap_lib.overlay.OverlayProperties;
+import net.kapitencraft.kap_lib.overlay.holder.Overlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

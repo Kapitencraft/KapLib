@@ -1,8 +1,8 @@
 package net.kapitencraft.kap_lib.camera.registry;
 
 import net.kapitencraft.kap_lib.camera.modifiers.*;
-import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.camera.registry.custom.CameraRegistries;
+import net.kapitencraft.kap_lib.core.LibConstants;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;

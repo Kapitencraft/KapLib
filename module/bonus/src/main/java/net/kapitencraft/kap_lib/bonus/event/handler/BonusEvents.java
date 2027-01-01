@@ -1,10 +1,10 @@
 package net.kapitencraft.kap_lib.bonus.event.handler;
 
+import net.kapitencraft.kap_lib.bonus.BonusManager;
 import net.kapitencraft.kap_lib.bonus.BonusModule;
+import net.kapitencraft.kap_lib.bonus.network.S2C.SyncBonusesPacket;
 import net.kapitencraft.kap_lib.bonus.registry.BonusRegistries;
 import net.kapitencraft.kap_lib.core.helpers.MiscHelper;
-import net.kapitencraft.kap_lib.bonus.network.S2C.SyncBonusesPacket;
-import net.kapitencraft.kap_lib.bonus.BonusManager;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;

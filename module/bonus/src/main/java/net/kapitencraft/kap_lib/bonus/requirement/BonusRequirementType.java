@@ -1,8 +1,8 @@
 package net.kapitencraft.kap_lib.bonus.requirement;
 
-import net.kapitencraft.kap_lib.core.io.serialization.DataPackSerializer;
 import net.kapitencraft.kap_lib.bonus.AbstractBonusElement;
 import net.kapitencraft.kap_lib.bonus.BonusManager;
+import net.kapitencraft.kap_lib.core.io.serialization.DataPackSerializer;
 import net.kapitencraft.kap_lib.requirement.type.RequirementType;
 import org.jetbrains.annotations.NotNull;
 

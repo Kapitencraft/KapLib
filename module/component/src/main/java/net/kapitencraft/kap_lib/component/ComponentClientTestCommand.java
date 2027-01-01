@@ -2,7 +2,6 @@ package net.kapitencraft.kap_lib.component;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.kapitencraft.kap_lib.component.font.effect.GlyphEffects;
 import net.kapitencraft.kap_lib.component.player_head.PlayerHeadAllocator;
 import net.kapitencraft.kap_lib.core.helpers.TextHelper;
 import net.minecraft.client.Minecraft;

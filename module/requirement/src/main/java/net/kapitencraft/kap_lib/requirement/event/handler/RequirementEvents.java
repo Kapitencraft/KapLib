@@ -1,16 +1,14 @@
 package net.kapitencraft.kap_lib.requirement.event.handler;
 
+import net.kapitencraft.kap_lib.requirement.RequirementManager;
 import net.kapitencraft.kap_lib.requirement.RequirementModule;
 import net.kapitencraft.kap_lib.requirement.network.S2C.SyncRequirementsPacket;
-import net.kapitencraft.kap_lib.requirement.RequirementManager;
 import net.kapitencraft.kap_lib.requirement.registry.RequirementRegistries;
 import net.kapitencraft.kap_lib.requirement.type.RequirementType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.npc.AbstractVillager;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerDataHolder;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;

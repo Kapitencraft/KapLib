@@ -1,8 +1,8 @@
 package net.kapitencraft.kap_lib.cooldown.network.S2C;
 
-import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.cooldown.Cooldown;
 import net.kapitencraft.kap_lib.cooldown.Cooldowns;
+import net.kapitencraft.kap_lib.core.LibConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

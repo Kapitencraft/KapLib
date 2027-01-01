@@ -1,10 +1,10 @@
 package net.kapitencraft.kap_lib.inventory_page.wearable;
 
 import com.mojang.serialization.Codec;
+import net.kapitencraft.kap_lib.inventory_page.network.S2C.SyncWearablesToPlayerPacket;
 import net.kapitencraft.kap_lib.inventory_page.page.equipment.EquipmentPage;
 import net.kapitencraft.kap_lib.inventory_page.registry.WearableAttachmentTypes;
 import net.kapitencraft.kap_lib.inventory_page.registry.custom.InventoryPageRegistries;
-import net.kapitencraft.kap_lib.inventory_page.network.S2C.SyncWearablesToPlayerPacket;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;

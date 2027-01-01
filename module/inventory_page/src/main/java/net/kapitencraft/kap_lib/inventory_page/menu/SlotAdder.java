@@ -1,7 +1,7 @@
 package net.kapitencraft.kap_lib.inventory_page.menu;
 
-import net.kapitencraft.kap_lib.inventory_page.wrapper.SlotWrapper;
 import net.kapitencraft.kap_lib.inventory_page.mixin.duck.inventory.InventoryPageReader;
+import net.kapitencraft.kap_lib.inventory_page.wrapper.SlotWrapper;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.ApiStatus;
 

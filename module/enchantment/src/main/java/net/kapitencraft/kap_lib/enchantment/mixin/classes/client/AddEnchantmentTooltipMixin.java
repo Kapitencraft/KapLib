@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.kapitencraft.kap_lib.enchantment.config.EnchantmentModuleClientConfig;
 import net.kapitencraft.kap_lib.enchantment.extras.EnchantmentDescriptionManager;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

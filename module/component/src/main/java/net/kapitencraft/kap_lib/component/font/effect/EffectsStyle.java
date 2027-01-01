@@ -2,7 +2,6 @@ package net.kapitencraft.kap_lib.component.font.effect;
 
 import net.minecraft.network.chat.Style;
 import org.checkerframework.dataflow.qual.Pure;
-import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;

@@ -2,7 +2,10 @@ package net.kapitencraft.kap_lib.core.collection;
 
 import net.minecraft.Util;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Leveled<K, V> {
     private final Deque<Map<K, V>> stack = Util.make(new ArrayDeque<>(), maps -> maps.add(new HashMap<>()));

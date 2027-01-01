@@ -1,10 +1,10 @@
 package net.kapitencraft.kap_lib.bonus.registry;
 
-import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.bonus.BonusEffect;
-import net.kapitencraft.kap_lib.core.io.serialization.RegistrySerializer;
 import net.kapitencraft.kap_lib.bonus.type.AttributeModifiersBonusEffect;
 import net.kapitencraft.kap_lib.bonus.type.EffectsBonusEffect;
+import net.kapitencraft.kap_lib.core.LibConstants;
+import net.kapitencraft.kap_lib.core.io.serialization.RegistrySerializer;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;

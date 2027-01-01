@@ -3,12 +3,12 @@ package net.kapitencraft.kap_lib.spawn_table.registry.spawn_table;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.kapitencraft.kap_lib.core.LibConstants;
+import net.kapitencraft.kap_lib.spawn_table.SpawnContext;
 import net.kapitencraft.kap_lib.spawn_table.functions.*;
 import net.kapitencraft.kap_lib.spawn_table.functions.core.SpawnEntityFunction;
 import net.kapitencraft.kap_lib.spawn_table.functions.core.SpawnEntityFunctionType;
 import net.kapitencraft.kap_lib.spawn_table.registry.SpawnTableRegistries;
 import net.minecraft.world.entity.Entity;
-import net.kapitencraft.kap_lib.spawn_table.SpawnContext;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 

@@ -1,7 +1,7 @@
 package net.kapitencraft.kap_lib.core.mixin.classes;
 
-import net.kapitencraft.kap_lib.core.util.VanillaBaseAttributeLocations;
 import net.kapitencraft.kap_lib.core.mixin.duck.MixinSelfProvider;
+import net.kapitencraft.kap_lib.core.util.VanillaBaseAttributeLocations;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;

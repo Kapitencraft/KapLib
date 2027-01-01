@@ -1,9 +1,9 @@
 package net.kapitencraft.kap_lib.publish.info;
 
 import com.google.gson.*;
-import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
 import net.kapitencraft.kap_lib.publish.Environment;
 import net.kapitencraft.kap_lib.publish.GsonHelper;
+import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
 
 import java.lang.reflect.Type;
 

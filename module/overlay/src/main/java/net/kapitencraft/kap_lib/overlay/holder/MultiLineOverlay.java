@@ -1,7 +1,7 @@
 package net.kapitencraft.kap_lib.overlay.holder;
 
-import net.kapitencraft.kap_lib.overlay.OverlayProperties;
 import net.kapitencraft.kap_lib.core.helpers.TextHelper;
+import net.kapitencraft.kap_lib.overlay.OverlayProperties;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;

@@ -1,10 +1,10 @@
 package net.kapitencraft.kap_lib.particle.animation;
 
-import net.kapitencraft.kap_lib.particle.animation.target.pos.PositionTarget;
 import net.kapitencraft.kap_lib.particle.animation.core.ParticleAnimation;
 import net.kapitencraft.kap_lib.particle.animation.spawners.GroupSpawner;
 import net.kapitencraft.kap_lib.particle.animation.spawners.LineSpawner;
 import net.kapitencraft.kap_lib.particle.animation.spawners.RingSpawner;
+import net.kapitencraft.kap_lib.particle.animation.target.pos.PositionTarget;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.Mth;

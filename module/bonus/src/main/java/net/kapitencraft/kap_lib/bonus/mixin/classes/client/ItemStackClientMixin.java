@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.kapitencraft.kap_lib.bonus.BonusManager;
 import net.kapitencraft.kap_lib.core.mixin.duck.MixinSelfProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,10 +12,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 @Mixin(ItemStack.class)
 public class ItemStackClientMixin implements MixinSelfProvider<ItemStack> {

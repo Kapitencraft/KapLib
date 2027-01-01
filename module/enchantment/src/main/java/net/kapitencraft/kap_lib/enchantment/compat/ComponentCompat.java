@@ -3,10 +3,10 @@ package net.kapitencraft.kap_lib.enchantment.compat;
 import net.kapitencraft.kap_lib.component.font.effect.EffectsStyle;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffects;
 import net.kapitencraft.kap_lib.component.font.effect.effects.RainbowEffect;
-import net.kapitencraft.kap_lib.core.client.widget.select.SelectChatColorWidget;
-import net.kapitencraft.kap_lib.shader.ShaderRenderTypes;
 import net.kapitencraft.kap_lib.core.client.chroma.ChromaOrigin;
 import net.kapitencraft.kap_lib.core.client.chroma.ChromaType;
+import net.kapitencraft.kap_lib.core.client.widget.select.SelectChatColorWidget;
+import net.kapitencraft.kap_lib.shader.ShaderRenderTypes;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Style;
 

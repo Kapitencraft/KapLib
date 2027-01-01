@@ -1,8 +1,8 @@
 package net.kapitencraft.kap_lib.bonus.type;
 
 import com.mojang.serialization.MapCodec;
-import net.kapitencraft.kap_lib.core.io.serialization.RegistrySerializer;
 import net.kapitencraft.kap_lib.bonus.BonusEffect;
+import net.kapitencraft.kap_lib.core.io.serialization.RegistrySerializer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

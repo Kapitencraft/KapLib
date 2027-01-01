@@ -1,7 +1,7 @@
 package net.kapitencraft.kap_lib.spawn_table.entries;
 
-import net.kapitencraft.kap_lib.spawn_table.SpawnPoolEntry;
 import net.kapitencraft.kap_lib.spawn_table.SpawnContext;
+import net.kapitencraft.kap_lib.spawn_table.SpawnPoolEntry;
 
 import java.util.Objects;
 import java.util.function.Consumer;

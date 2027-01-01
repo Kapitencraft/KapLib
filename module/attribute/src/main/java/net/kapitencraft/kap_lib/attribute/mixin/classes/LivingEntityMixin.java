@@ -1,10 +1,10 @@
 package net.kapitencraft.kap_lib.attribute.mixin.classes;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.kapitencraft.kap_lib.attribute.ExtraAttributes;
 import net.kapitencraft.kap_lib.core.helpers.AttributeHelper;
 import net.kapitencraft.kap_lib.core.helpers.MathHelper;
 import net.kapitencraft.kap_lib.core.mixin.duck.MixinSelfProvider;
-import net.kapitencraft.kap_lib.attribute.ExtraAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;

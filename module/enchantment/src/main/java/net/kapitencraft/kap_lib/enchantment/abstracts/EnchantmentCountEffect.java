@@ -2,9 +2,9 @@ package net.kapitencraft.kap_lib.enchantment.abstracts;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import net.kapitencraft.kap_lib.enchantment.EnchantmentEffectRegistries;
 import net.kapitencraft.kap_lib.core.helpers.IOHelper;
 import net.kapitencraft.kap_lib.core.io.serialization.NbtSerializer;
+import net.kapitencraft.kap_lib.enchantment.EnchantmentEffectRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;

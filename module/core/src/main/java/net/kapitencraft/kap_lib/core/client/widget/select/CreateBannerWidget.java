@@ -2,7 +2,6 @@ package net.kapitencraft.kap_lib.core.client.widget.select;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-
 import com.mojang.datafixers.util.Pair;
 import net.kapitencraft.kap_lib.core.client.BannerPatternRenderer;
 import net.kapitencraft.kap_lib.core.client.UsefulTextures;
@@ -24,7 +23,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.*;
-import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Range;

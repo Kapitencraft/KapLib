@@ -14,8 +14,8 @@
     "InventoryMenuOffhandSlotWrapperMixin",
     "InventoryMixin",
     "ItemPropertiesMixin",
-    "PlayerMixin",
     "LivingEntityMixin",
+    "PlayerMixin",
     "ServerGamePacketListenerImplMixin"
   ],
   "injectors": {

@@ -3,7 +3,6 @@ package net.kapitencraft.kap_lib.publish;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import net.kapitencraft.kap_lib.publish.depends.DependencyInfo;
-import net.kapitencraft.kap_lib.publish.info.ArtifactInfo;
 import net.kapitencraft.kap_lib.publish.info.Config;
 import net.kapitencraft.kap_lib.publish.info.ModInfo;
 

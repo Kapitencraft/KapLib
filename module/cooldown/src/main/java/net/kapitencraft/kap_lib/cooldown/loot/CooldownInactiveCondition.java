@@ -2,8 +2,8 @@ package net.kapitencraft.kap_lib.cooldown.loot;
 
 import com.mojang.serialization.MapCodec;
 import net.kapitencraft.kap_lib.cooldown.Cooldown;
-import net.kapitencraft.kap_lib.cooldown.registry.CooldownRegistries;
 import net.kapitencraft.kap_lib.cooldown.registry.CooldownLootItemConditions;
+import net.kapitencraft.kap_lib.cooldown.registry.CooldownRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;

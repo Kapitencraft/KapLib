@@ -1,10 +1,8 @@
 package net.kapitencraft.kap_lib.overlay;
 
 import net.kapitencraft.kap_lib.core.LibConstants;
-import net.kapitencraft.kap_lib.core.util.Modules;
-import net.kapitencraft.kap_lib.overlay.holder.MultiLineOverlay;
-import net.kapitencraft.kap_lib.overlay.holder.SimpleOverlay;
 import net.kapitencraft.kap_lib.core.helpers.MathHelper;
+import net.kapitencraft.kap_lib.overlay.holder.MultiLineOverlay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;

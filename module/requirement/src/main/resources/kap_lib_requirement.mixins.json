@@ -6,9 +6,9 @@
   "client": [
   ],
   "mixins": [
+    "FishingRodMixin",
     "LivingEntityMixin",
-    "PlayerMixin",
-    "FishingRodMixin"
+    "PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

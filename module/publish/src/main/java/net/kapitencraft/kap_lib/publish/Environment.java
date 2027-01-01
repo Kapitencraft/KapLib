@@ -1,6 +1,5 @@
 package net.kapitencraft.kap_lib.publish;
 
-import java.util.Collection;
 import java.util.List;
 
 public enum Environment {

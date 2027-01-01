@@ -1,7 +1,7 @@
 package net.kapitencraft.kap_lib.bonus.network.S2C;
 
-import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.bonus.BonusManager;
+import net.kapitencraft.kap_lib.core.LibConstants;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

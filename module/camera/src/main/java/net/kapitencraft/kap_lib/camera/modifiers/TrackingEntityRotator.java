@@ -1,9 +1,9 @@
 package net.kapitencraft.kap_lib.camera.modifiers;
 
 import net.kapitencraft.kap_lib.camera.core.CameraData;
+import net.kapitencraft.kap_lib.camera.registry.CameraModifiers;
 import net.kapitencraft.kap_lib.core.helpers.ClientHelper;
 import net.kapitencraft.kap_lib.core.helpers.MathHelper;
-import net.kapitencraft.kap_lib.camera.registry.CameraModifiers;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;

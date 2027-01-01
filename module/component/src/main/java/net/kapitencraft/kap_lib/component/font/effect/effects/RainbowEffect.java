@@ -7,9 +7,9 @@ import net.kapitencraft.kap_lib.component.ParamStorage;
 import net.kapitencraft.kap_lib.component.font.effect.EffectSettings;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffect;
 import net.kapitencraft.kap_lib.component.font.effect.GlyphEffects;
-import net.kapitencraft.kap_lib.shader.ShaderRenderTypes;
 import net.kapitencraft.kap_lib.core.client.chroma.ChromaOrigin;
 import net.kapitencraft.kap_lib.core.client.chroma.ChromaType;
+import net.kapitencraft.kap_lib.shader.ShaderRenderTypes;
 import org.jetbrains.annotations.NotNull;
 
 /**

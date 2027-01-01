@@ -9,10 +9,10 @@
   "mixins": [
     "AttributeUtilMixin",
     "AttributeUtilMixin$BaseModifierAccessor",
+    "DamageSourcesMixin",
     "EnderManMixin",
     "FishingHookMixin",
-    "FishingRodMixin",
-    "DamageSourcesMixin"
+    "FishingRodMixin"
   ],
   "injectors": {
     "defaultRequire": 1

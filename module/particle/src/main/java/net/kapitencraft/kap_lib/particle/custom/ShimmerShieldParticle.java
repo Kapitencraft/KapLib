@@ -1,8 +1,8 @@
 package net.kapitencraft.kap_lib.particle.custom;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.kapitencraft.kap_lib.core.util.Color;
 import net.kapitencraft.kap_lib.core.helpers.MathHelper;
+import net.kapitencraft.kap_lib.core.util.Color;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleProvider;

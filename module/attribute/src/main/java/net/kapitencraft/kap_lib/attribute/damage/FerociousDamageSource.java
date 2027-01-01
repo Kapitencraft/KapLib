@@ -1,6 +1,5 @@
 package net.kapitencraft.kap_lib.attribute.damage;
 
-import net.kapitencraft.kap_lib.core.helpers.MiscHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;

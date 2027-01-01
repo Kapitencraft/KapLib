@@ -1,8 +1,8 @@
 package net.kapitencraft.kap_lib.camera.core;
 
 import com.google.common.base.Preconditions;
-import net.kapitencraft.kap_lib.camera.modifiers.Modifier;
 import net.kapitencraft.kap_lib.camera.modifiers.GroupModifier;
+import net.kapitencraft.kap_lib.camera.modifiers.Modifier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
