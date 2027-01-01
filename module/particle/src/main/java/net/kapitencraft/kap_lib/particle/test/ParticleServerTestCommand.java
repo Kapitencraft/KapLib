@@ -1,9 +1,10 @@
-package net.kapitencraft.kap_lib.particle;
+package net.kapitencraft.kap_lib.particle.test;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.core.helpers.CommandHelper;
+import net.kapitencraft.kap_lib.particle.animation.AnimationUtils;
 import net.kapitencraft.kap_lib.particle.animation.core.ParticleAnimation;
 import net.kapitencraft.kap_lib.particle.animation.core.ServerParticleAnimationManager;
 import net.kapitencraft.kap_lib.particle.animation.elements.KeepAliveElement;
@@ -57,19 +58,7 @@ public class ParticleServerTestCommand {
         return CommandHelper.checkNonConsoleCommand(context, (player, commandSourceStack) -> {
             ParticleAnimationPresetContext presetContext = new ParticleAnimationPresetContext();
             presetContext.setParam("origin", player.position());
-            PacketDistributor.sendToPlayer(player, new UseParticleAnimationPresetPacket(LibConstants.res("star"), presetContext));
-            //PositionTarget.Builder<?> center = PositionTarget.fixed(player.position());
-            //AnimationUtils.star(5, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.FLAME, .25f, 5f, center)
-            //        .terminatedWhen(TimedTerminator.ticks(600))
-            //        .finalizes(RemoveParticleFinalizer.builder())
-            //        //.then(KeepAliveElement.forDuration(200))
-            //        .then(RotateElement.builder()
-            //                .angle(1)
-            //                .axis(Direction.Axis.Y)
-            //                .pivot(center)
-            //                .duration(600)
-            //        )
-            //        .sendToPlayer(player);
+            PacketDistributor.sendToPlayer(player, new UseParticleAnimationPresetPacket(LibConstants.testRes("galaxy"), presetContext));
             return 1;
         });
     }

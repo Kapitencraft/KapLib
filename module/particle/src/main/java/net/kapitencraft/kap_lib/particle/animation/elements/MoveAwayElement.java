@@ -1,8 +1,10 @@
 package net.kapitencraft.kap_lib.particle.animation.elements;
 
+import com.google.common.base.Preconditions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.core.helpers.MathHelper;
 import net.kapitencraft.kap_lib.particle.animation.core.ParticleConfig;
 import net.kapitencraft.kap_lib.particle.animation.store.ParticleAnimationPresetContext;
@@ -20,6 +22,7 @@ public class MoveAwayElement implements AnimationElement {
     private final int duration;
 
     public MoveAwayElement(PositionTarget target, float speed, int tickLength) {
+        Preconditions.checkArgument(tickLength > 0, "duration must be > 0");
         this.target = target;
         this.speed = speed;
         this.duration = tickLength;
@@ -39,7 +42,7 @@ public class MoveAwayElement implements AnimationElement {
     public void tick(ParticleConfig object, int tick, double percentage) {
         Vec3 relative = object.pos().subtract(target.get());
         object.setPos(
-                object.pos().add(MathHelper.clampLength(relative, relative.length() + speed))
+                object.pos().add(relative.normalize().scale(speed))
         );
     }
 

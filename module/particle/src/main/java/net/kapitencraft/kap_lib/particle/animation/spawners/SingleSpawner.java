@@ -77,7 +77,7 @@ public class SingleSpawner extends VisibleSpawner {
 
         @Override
         public Spawner.Type<SingleSpawner> type() {
-            return null;
+            return SpawnerTypes.SINGLE.get();
         }
     }
 }

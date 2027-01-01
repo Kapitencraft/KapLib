@@ -284,6 +284,10 @@ public class ParticleAnimation {
         public static SpawnTime range(int min, int max) {
             return new SpawnTime(min, max);
         }
+
+        public static SpawnTime always() {
+            return new SpawnTime(1, 1);
+        }
     }
 
     @ApiStatus.Internal

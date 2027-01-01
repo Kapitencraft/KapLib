@@ -5,6 +5,13 @@ fixed `LibSwordItem#getDamageType` only working for players
 fixed custom sword item damage type incompatibility with Two-Handed module
 demoted the inventory page module from dependency to compatibility
 
+### Particle Module
+
+fixed Single Spawner not being usable due to missing type definition
+fixed PositionAccessor not saving direct references
+fixed MoveAwayElement not moving with constant speed
+the `UseParticleAnimationPresetPacket` will now notify failed attempts in the logs
+
 ### Requirement Module
 
 added mob effect requirement type preventing the application of effects

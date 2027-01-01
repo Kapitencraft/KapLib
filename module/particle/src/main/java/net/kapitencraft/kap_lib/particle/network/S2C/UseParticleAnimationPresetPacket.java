@@ -4,6 +4,7 @@ import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.particle.animation.core.ClientParticleAnimationManager;
 import net.kapitencraft.kap_lib.particle.animation.store.ParticleAnimationPresetContext;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +27,8 @@ public record UseParticleAnimationPresetPacket(ResourceLocation location,
     }
 
     public void handle(IPayloadContext context) {
-        ClientParticleAnimationManager.INSTANCE.usePreset(this.location, this.context);
+        if (!ClientParticleAnimationManager.INSTANCE.usePreset(this.location, this.context)) {
+            LibConstants.LOGGER.warn("unknown animation preset: {}", this.location);
+        }
     }
 }

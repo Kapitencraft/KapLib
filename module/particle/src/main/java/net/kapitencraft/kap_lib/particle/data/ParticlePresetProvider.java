@@ -21,13 +21,18 @@ public abstract class ParticlePresetProvider implements DataProvider {
     private final PackOutput output;
     private final PackOutput.Target dist;
 
+    /**
+     * creates a new ParticlePresetProvider. register new Presets using {@link #add(ResourceLocation, ParticleAnimation.ParticleAnimationBuilder)}
+     * @param output the pack output
+     * @param dist the side on which the presets should be stored. may <b>not</b> be {@link net.minecraft.data.PackOutput.Target#REPORTS Target#REPORTS}
+     */
     public ParticlePresetProvider(PackOutput output, PackOutput.Target dist) {
         this.output = output;
         this.dist = dist;
     }
 
     @Override
-    public @NotNull CompletableFuture<?> run(CachedOutput cachedOutput) {
+    public final @NotNull CompletableFuture<?> run(CachedOutput cachedOutput) {
         this.presets.clear();
         register();
         List<CompletableFuture<?>> tasks = new ArrayList<>();
@@ -41,7 +46,7 @@ public abstract class ParticlePresetProvider implements DataProvider {
 
     public abstract void register();
 
-    protected void add(ResourceLocation location, ParticleAnimation.ParticleAnimationBuilder builder) {
+    protected final void add(ResourceLocation location, ParticleAnimation.ParticleAnimationBuilder builder) {
         this.presets.add(Pair.of(location, builder.toPreset()));
     }
 
