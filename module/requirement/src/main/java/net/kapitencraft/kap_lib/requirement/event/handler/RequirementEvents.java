@@ -6,14 +6,21 @@ import net.kapitencraft.kap_lib.requirement.RequirementManager;
 import net.kapitencraft.kap_lib.requirement.registry.RequirementRegistries;
 import net.kapitencraft.kap_lib.requirement.type.RequirementType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerDataHolder;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -33,7 +40,7 @@ public class RequirementEvents {
 
     @SubscribeEvent
     public static void addRequirementListener(AddReloadListenerEvent event) {
-        event.addListener(RequirementManager.instance = new RequirementManager());
+        event.addListener(RequirementManager.initialize());
     }
 
     @SubscribeEvent
@@ -73,6 +80,40 @@ public class RequirementEvents {
             RequirementManager.addReqContent(list::add, RequirementType.BLOCK, blockItem.getBlock(), event.getEntity());
         } else {
             RequirementManager.addReqContent(list::add, RequirementType.ITEM, event.getItemStack().getItem(), event.getEntity());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMobEffectApplicable(MobEffectEvent.Applicable event) {
+        if (event.getEffectSource() instanceof LivingEntity livingEntity) {
+            if (!RequirementManager.meetsRequirements(
+                    RequirementType.MOB_EFFECT,
+                    event.getEffectInstance().getEffect().value(),
+                    livingEntity
+            )) {
+                event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+            }
+        }
+    }
+
+    @SuppressWarnings("DataFlowIssue")
+    @SubscribeEvent
+    public static void onPlayerInteractEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getTarget() instanceof VillagerDataHolder villager) {
+            VillagerProfession profession = villager.getVillagerData().getProfession();
+            Player player = event.getEntity();
+            if (!RequirementManager.meetsRequirements(RequirementType.VILLAGER_PROFESSION,
+                    profession,
+                    player
+            )) {
+                //can not be null because at least one requirement is present and not approved
+                player.displayClientMessage(RequirementManager.createShortRequirementMessage(
+                        RequirementType.VILLAGER_PROFESSION,
+                        profession, player
+                ), true);
+                event.setCancellationResult(InteractionResult.FAIL);
+                event.setCanceled(true);
+            }
         }
     }
 }

@@ -4,3 +4,8 @@ fixed test equipment modifier display extensions being visible outside test envi
 fixed `LibSwordItem#getDamageType` only working for players
 fixed custom sword item damage type incompatibility with Two-Handed module
 demoted the inventory page module from dependency to compatibility
+
+### Requirement Module
+
+added mob effect requirement type preventing the application of effects
+added villager profession requirement type preventing trade with villagers of that profession

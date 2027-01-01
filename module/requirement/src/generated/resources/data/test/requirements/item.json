@@ -1,0 +1,10 @@
+{
+  "minecraft:netherite_sword": [
+    {
+      "type": "kap_lib:dimension",
+      "dimensions": [
+        "minecraft:the_nether"
+      ]
+    }
+  ]
+}

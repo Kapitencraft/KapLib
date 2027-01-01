@@ -27,7 +27,7 @@ public abstract class LivingEntityMixin extends Entity implements ILivingEntityE
 
     @Inject(method = "updateFallFlying", at = @At(value = "HEAD"), cancellable = true)
     private void checkRequirements(CallbackInfo ci) {
-        if (!level().isClientSide() && !RequirementManager.instance.meetsRequirements(RegistryReqType.ITEM, getItemBySlot(EquipmentSlot.CHEST).getItem(), self())) {
+        if (!level().isClientSide() && !RequirementManager.meetsRequirements(RegistryReqType.ITEM, getItemBySlot(EquipmentSlot.CHEST).getItem(), self())) {
             setSharedFlag(7, false);
             ci.cancel();
         }

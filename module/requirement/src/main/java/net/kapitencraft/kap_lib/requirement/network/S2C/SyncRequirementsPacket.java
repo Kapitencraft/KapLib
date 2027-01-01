@@ -10,7 +10,7 @@ import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Internal
 public record SyncRequirementsPacket(RequirementManager.Data data) implements CustomPacketPayload {
-    public static final StreamCodec<RegistryFriendlyByteBuf, SyncRequirementsPacket> STREAM_CODEC = RequirementManager.instance.dataStreamCodec.map(SyncRequirementsPacket::new, SyncRequirementsPacket::data);
+    public static final StreamCodec<RegistryFriendlyByteBuf, SyncRequirementsPacket> STREAM_CODEC = RequirementManager.getNetworkCodec().map(SyncRequirementsPacket::new, SyncRequirementsPacket::data);
     public static final Type<SyncRequirementsPacket> TYPE = new Type<>(LibConstants.res("sync_requirements"));
 
     public static SyncRequirementsPacket create() {

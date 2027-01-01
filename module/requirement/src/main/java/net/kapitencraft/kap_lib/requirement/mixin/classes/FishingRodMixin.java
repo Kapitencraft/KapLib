@@ -20,7 +20,7 @@ public class FishingRodMixin {
     @Inject(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"), cancellable = true)
     public void spawnHook(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir, @Local(name = "itemstack") ItemStack itemstack) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!RequirementManager.instance.meetsRequirements(RegistryReqType.ITEM, stack.getItem(), player)) {
+        if (!RequirementManager.meetsRequirements(RegistryReqType.ITEM, stack.getItem(), player)) {
             cir.setReturnValue(InteractionResultHolder.fail(itemstack));
         }
     }

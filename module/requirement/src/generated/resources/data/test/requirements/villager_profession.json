@@ -1,9 +1,9 @@
 {
-  "minecraft:diamond_sword": [
+  "minecraft:butcher": [
     {
       "type": "kap_lib:dimension",
       "dimensions": [
-        "minecraft:overworld"
+        "minecraft:the_end"
       ]
     }
   ]

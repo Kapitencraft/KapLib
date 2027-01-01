@@ -13,6 +13,7 @@ import net.kapitencraft.kap_lib.core.helpers.ExtraStreamCodecs;
 import net.kapitencraft.kap_lib.core.io.JsonHelper;
 import net.kapitencraft.kap_lib.requirement.conditions.abstracts.ReqCondition;
 import net.kapitencraft.kap_lib.requirement.event.custom.RegisterRequirementTypesEvent;
+import net.kapitencraft.kap_lib.requirement.type.RegistryReqType;
 import net.kapitencraft.kap_lib.requirement.type.RequirementType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,11 +22,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -36,18 +40,19 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.StreamCorruptedException;
 import java.util.*;
 import java.util.function.Consumer;
 
 public class RequirementManager extends SimpleJsonResourceReloadListener {
     public static final Logger LOGGER = LoggerFactory.getLogger("RequirementManager");
-    public static RequirementManager instance = new RequirementManager(); //load instantly
+    private static final RequirementManager instance = new RequirementManager(); //load instantly
 
     //sync
     private final HashMap<String, Element<?>> elements = new HashMap<>();
     //don't sync
     private final List<RequirementType<?>> types = new ArrayList<>();
-    public final StreamCodec<RegistryFriendlyByteBuf, RequirementManager.Data> dataStreamCodec;
+    private final StreamCodec<RegistryFriendlyByteBuf, RequirementManager.Data> dataStreamCodec;
     private Map<String, RequirementType<?>> typesByName;
 
     public RequirementManager() {
@@ -55,6 +60,10 @@ public class RequirementManager extends SimpleJsonResourceReloadListener {
         registerTypes();
         StreamCodec<RegistryFriendlyByteBuf, Element<?>> elementStreamCodec = StreamCodec.of((buffer, value) -> value.toNetwork(buffer), this::fromNetwork);
         dataStreamCodec = ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, elementStreamCodec).map(Data::new, Data::elements);
+    }
+
+    public static StreamCodec<RegistryFriendlyByteBuf, RequirementManager.Data> getNetworkCodec() {
+        return instance.dataStreamCodec;
     }
 
     @ApiStatus.Internal
@@ -66,6 +75,23 @@ public class RequirementManager extends SimpleJsonResourceReloadListener {
     @ApiStatus.Internal
     public static Data createData() {
         return new Data(instance.elements);
+    }
+
+    public static PreparableReloadListener initialize() {
+        return instance;
+    }
+
+    public static <T> Component createShortRequirementMessage(RegistryReqType<T> type, T value, LivingEntity living) {
+        List<ReqCondition<?>> reqs = CollectionHelper.mutableList(instance.getReqs(type, value));
+        if (living != null) reqs.removeIf(itemRequirement -> itemRequirement.matches(living));
+        if (!reqs.isEmpty()) {
+            return reqs.stream().map(ReqCondition::display)
+                    .filter(MutableComponent.class::isInstance)
+                    .map(MutableComponent.class::cast)
+                    .map(component -> component.withStyle(ChatFormatting.RED))
+                    .findFirst().orElse(null);
+        }
+        return null;
     }
 
     @Override
@@ -98,9 +124,6 @@ public class RequirementManager extends SimpleJsonResourceReloadListener {
      * add requirement text (e.g. "can only be used in the Nether") to the tooltip given as {@code consumer}
      */
     public static <T> void addReqContent(Consumer<Component> consumer, RequirementType<T> type, T t, @Nullable LivingEntity living) {
-        if (instance == null) {
-            return;
-        }
         List<ReqCondition<?>> reqs = CollectionHelper.mutableList(instance.getReqs(type, t));
         if (living != null) reqs.removeIf(itemRequirement -> itemRequirement.matches(living));
         if (!reqs.isEmpty()) {
@@ -112,19 +135,23 @@ public class RequirementManager extends SimpleJsonResourceReloadListener {
         }
     }
 
+    public static <T> boolean meetsRequirements(RequirementType<T> type, @Nullable T value, LivingEntity source) {
+        return instance.checkRequirements(type, value, source);
+    }
+
     /**
      * checks if the given entity matches the given value for the given type
      */
-    public <T> boolean meetsRequirements(RequirementType<T> type, @Nullable T value, LivingEntity living) {
+    public <T> boolean checkRequirements(RequirementType<T> type, @Nullable T value, LivingEntity living) {
         return living != null && getReqs(type, value).stream().allMatch(reqCondition -> reqCondition.matches(living));
     }
 
     public static boolean meetsItemRequirementsFromEvent(LivingEvent event, EquipmentSlot slot) {
-        return instance != null && instance.meetsRequirements(RequirementType.ITEM, event.getEntity().getItemBySlot(slot).getItem(), event.getEntity());
+        return meetsRequirements(RequirementType.ITEM, event.getEntity().getItemBySlot(slot).getItem(), event.getEntity());
     }
 
     public static boolean meetsBlockRequirements(Block block, LivingEntity entity) {
-        return instance != null && instance.meetsRequirements(RequirementType.BLOCK, block, entity);
+        return meetsRequirements(RequirementType.BLOCK, block, entity);
     }
 
     public static boolean meetsBlockRequirementsFromEvent(BlockEvent event, LivingEntity living) {
@@ -134,6 +161,8 @@ public class RequirementManager extends SimpleJsonResourceReloadListener {
     private void registerTypes() {
         this.types.add(RequirementType.ITEM);
         this.types.add(RequirementType.BLOCK);
+        this.types.add(RequirementType.MOB_EFFECT);
+        this.types.add(RequirementType.VILLAGER_PROFESSION);
         NeoForge.EVENT_BUS.post(new RegisterRequirementTypesEvent(this.types::add));
         typesByName = this.types.stream().collect(CollectorHelper.toMapForKeys(RequirementType::getName));
     }

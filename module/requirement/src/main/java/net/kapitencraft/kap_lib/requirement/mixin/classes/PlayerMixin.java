@@ -17,7 +17,7 @@ public class PlayerMixin implements MixinSelfProvider<Player> {
     @Inject(method = "tryToStartFallFlying", at = @At("HEAD"), cancellable = true)
     public void checkGlideAllowed(CallbackInfoReturnable<Boolean> cir) {
         ItemStack stack = self().getItemBySlot(EquipmentSlot.CHEST);
-        if (!RequirementManager.instance.meetsRequirements(RegistryReqType.ITEM, stack.getItem(), self())) {
+        if (!RequirementManager.meetsRequirements(RegistryReqType.ITEM, stack.getItem(), self())) {
             cir.setReturnValue(false);
         }
     }
