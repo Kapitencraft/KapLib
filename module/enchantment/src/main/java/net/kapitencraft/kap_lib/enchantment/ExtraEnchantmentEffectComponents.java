@@ -1,6 +1,5 @@
 package net.kapitencraft.kap_lib.enchantment;
 
-import net.kapitencraft.kap_lib.core.LibConstants;
 import net.kapitencraft.kap_lib.enchantment.abstracts.EnchantmentBlockBreakEffect;
 import net.kapitencraft.kap_lib.enchantment.abstracts.EnchantmentBowEffect;
 import net.kapitencraft.kap_lib.enchantment.abstracts.EnchantmentCountEffect;
@@ -18,10 +17,10 @@ import java.util.function.UnaryOperator;
 
 public interface ExtraEnchantmentEffectComponents {
 
-    DeferredRegister<DataComponentType<?>> REGISTRY = LibConstants.registry(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE);
+    DeferredRegister.DataComponents REGISTRY = DeferredRegister.createDataComponents(Registries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, EnchantmentModule.MODULE_ID);
 
     static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> register(String name, UnaryOperator<DataComponentType.Builder<T>> operator) {
-        return REGISTRY.register(name, () -> operator.apply(DataComponentType.builder()).build());
+        return REGISTRY.registerComponentType(name, operator);
     }
 
     DeferredHolder<DataComponentType<?>, DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> SHIELD_BLOCK = register("damage_block", (builder) ->
